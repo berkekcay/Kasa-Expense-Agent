@@ -280,6 +280,12 @@ bedelini yazıyor.
   daha önce bir araç döndürmüştür). Geçmiyorsa cevap kaydedilmeden atılıyor ve modele bir şans
   daha veriliyor; o da uydurmaysa kullanıcı tutarsız, dürüst bir cümle görüyor. Sınırı: bir araç
   çalıştıysa cevaptaki toplamlar ayrıca denetlenmiyor.
+- **ADR-18 Ev sayfası kendini yeniliyor, push yok.** Bir ev arkadaşı fatura ya da ödeme
+  girince açık olan ev sayfası bunu yenilemeden gösteriyor. Sayfa ekrandayken dört saniyede bir
+  sadece bakiyeleri soruyor (`usePolling`); her fatura ve ödeme bakiyeyi oynattığı için bu tek
+  küçük istek, gerisini yeniden yüklemeye değer mi sorusuna yetiyor. WebSocket daha hızlı olurdu
+  ama Cloud Run'da birden çok sunucu arasında ortak bir kanal isterdi; üç dört kişilik bir ev için
+  değmez. Bedeli: en fazla dört saniye gecikme, bakiyeyi hiç değiştirmeyen bir kayıt görünmüyor.
 
 ### Güvenlik modeli
 

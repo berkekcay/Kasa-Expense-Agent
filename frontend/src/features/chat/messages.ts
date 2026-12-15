@@ -77,9 +77,9 @@ export const messages = defineMessages({
     showTable: "Show as table",
     noData: "No data to show.",
     // examples
-    ex1: "Bu ay kategorilere göre ne kadar harcadım?",
-    ex2: "Son 6 ayın harcamalarını çizgi grafik olarak göster",
-    ex3: "Evde kim kime borçlu?",
+    ex1: "How much did I spend by category this month?",
+    ex2: "Show my spending over the last 6 months as a line chart",
+    ex3: "Who owes whom in the house?",
     ex5: "Add 45 TL for coffee at Starbucks today",
     ex6: "Am I over any budget?",
   },

@@ -71,6 +71,21 @@ def test_seed_creates_the_demo_dataset(client, no_tcmb, capsys):
     assert all(i["status"] == "pending" for i in inbox)
 
 
+def test_english_data_has_the_same_money_and_no_turkish_words(client, no_tcmb):
+    user = "seed-demo-en"
+    assert seed_demo.main(["--user", user, "--lang", "en"]) == 0
+    [house] = get(client, user, "/houses").json()
+    assert house["name"] == "Moda flat"
+    texts = [get(client, user, path).text for path in ("/expenses?limit=500", "/inbox")]
+    texts.append(get(client, user, f"/houses/{house['id']}/expenses").text)
+    texts.append(get(client, user, f"/houses/{house['id']}/settlements").text)
+    for turkish in seed_demo.ENGLISH:
+        assert not any(f'"{turkish}"' in text for text in texts), turkish
+    balances = get(client, user, f"/houses/{house['id']}/balances").json()
+    owed = {t["from_user"]: t["amount"] for t in balances["transfers"]}
+    assert owed == {f"{user}-ali": "6128.33", f"{user}-ayse": "11348.33"}
+
+
 def test_refuses_a_user_with_data_unless_reset(client, no_tcmb, capsys):
     user = "seed-demo-b"
     assert seed_demo.main(["--user", user]) == 0

@@ -9,7 +9,8 @@ Kısaca:
 - **Laptop:** Berke'nin laptopu, ekranı paylaşılıyor. Yedek olarak provanın videosu.
 - **Veri:** demo kullanıcısı `demo` (görünen adı Deniz), tek komutla oluşan üç aylık veriyle.
   Giriş gerçek: e-posta, şifre ve Google Authenticator kodu (2FA zorunlu).
-  Deniz, Ali ve Ayşe ile birlikte "Moda evi" adlı evde yaşıyor.
+  Deniz, Ali ve Ayşe ile birlikte "Moda flat" adlı evde yaşıyor. (Sunum İngilizce olduğu için veri `--lang en` ile
+  kuruluyor; bu seçenek olmadan aynı veri Türkçe geliyor.)
 - **Veritabanı:** gerçek bir SQL Server (laptoptaki SQL Server 2025 LocalDB, Express sürümü).
   Uygulama yetkisi kısıtlı `kasa_app` kullanıcısıyla bağlanıyor ve row-level security
   veritabanının kendisinde açık. Production planındaki şemanın aynısı.
@@ -127,7 +128,7 @@ ortam açıkken (`.\.venv\Scripts\Activate.ps1`):
    kapalıyken**:
 
    ```powershell
-   python -m scripts.seed_demo --user demo --reset
+   python -m scripts.seed_demo --user demo --reset --lang en
    ```
 
    Komut yeni bir şifre ve bir QR kod yazıyor. Google Authenticator'daki eski "Kasa
@@ -253,7 +254,7 @@ Hâlâ `backend` klasöründe ve sanal ortam açıkken (iki sistemde de):
 
 ```bash
 alembic upgrade head
-python -m scripts.seed_demo --user demo
+python -m scripts.seed_demo --user demo --lang en
 ```
 
 İlk komut `backend/kasa.db` dosyasını (SQLite) oluşturuyor. İkincisi içini dolduruyor ve şuna
@@ -262,7 +263,7 @@ benzer bir özet yazıyor:
 ```text
 Seeded demo data for 'demo' (Deniz):
   personal expenses: 33 (one in USD)
-  house 'Moda evi' (id 1) with demo-ali, demo-ayse
+  house 'Moda flat' (id 1) with demo-ali, demo-ayse
   house bills: 6, recorded payments: 1
   budgets: 3, subscriptions: Netflix, Spotify
   pending inbox items: 3
@@ -293,7 +294,7 @@ Verinin içinde ne var:
 - Dolarla ödenmiş bir Udemy kursu (14.99 USD), kayıtlı bir kurla TL'ye çevrilmiş.
 - Her ay Netflix (229.99 TL) ve Spotify (99.99 TL), abonelik olarak bulunmuş.
 - Bütçeler: market 4,000 TL, eğlence 1,200 TL (şimdiden %84'te), toplam 15,000 TL.
-- Ali (`demo-ali`) ve Ayşe (`demo-ayse`) ile "Moda evi": kira eşit bölünmüş, elektrik yüzdeyle
+- Ali (`demo-ali`) ve Ayşe (`demo-ayse`) ile "Moda flat": kira eşit bölünmüş, elektrik yüzdeyle
   40/30/30, internet tam tutarlarla, bir Migros fişi ürün ürün bölünmüş, bir de Ali'den
   Deniz'e 6,000 TL'lik bir ödeme.
 - Gelen kutusunda onay bekleyen üç banka ekstresi satırı (Migros, Uber, Starbucks).
@@ -305,7 +306,7 @@ Komut kullanıcının zaten verisi olduğunu söylerse `--reset` ile çalıştı
 Ali'nin ve Ayşe'nin demo verisini ve evi silip veriyi yeniden yüklüyor:
 
 ```bash
-python -m scripts.seed_demo --user demo --reset
+python -m scripts.seed_demo --user demo --reset --lang en
 ```
 
 ### 6. Backend'i başlat
@@ -360,7 +361,7 @@ bakın.
 - [ ] **Giriş.** Şifre ve 2FA koduyla giriş çalışıyor, menünün altında Deniz yazıyor.
 - [ ] **Summary.** Üstte "3 expenses are waiting for your approval" satırı var. Sağda ayın fişi
   basılıyor. Budgets bölümünde Entertainment sınıra yakın (%84) görünüyor.
-  House balances bölümünde "Moda evi, ₺17.476,66, You are owed" yazıyor. Upcoming charges altında
+  House balances bölümünde "Moda flat, ₺17.476,66, You are owed" yazıyor. Upcoming charges altında
   Spotify ve Netflix var.
 - [ ] **Ev.** House sayfasında borç kartında Ali ₺6.128,33 ve Ayşe ₺11.348,33 borçlu, **Settle
   up** kartında iki önerilen transfer var.
@@ -387,7 +388,7 @@ bakın.
    klasöründe ve sanal ortam açıkken:
 
    ```bash
-   python -m scripts.seed_demo --user demo --reset
+   python -m scripts.seed_demo --user demo --reset --lang en
    ```
 
 5. Seed girişi de yeniledi: QR kodu Google Authenticator'a tekrar okutun ve yeni şifreyle
@@ -448,7 +449,7 @@ from the bank statement are waiting for approval. Reports has the last six month
 
 **Ekranda görünmeli:** ayın toplamı (seed'in hangi gün çalıştığına göre değişir, provada kontrol
 edin) ve geçen ayın aynı günleriyle farkı, biriken harcama grafiği, sağda **ayın fişi**, bütçe
-göstergeleri (Entertainment %84), "Moda evi, ₺17.476,66, You are owed", Upcoming charges altında
+göstergeleri (Entertainment %84), "Moda flat, ₺17.476,66, You are owed", Upcoming charges altında
 Spotify ve Netflix. **Reports** sayfasında **Last 6 months** çubukları, **Spending calendar**,
 kategori değişimi ve **Where most of it went**.
 
@@ -726,7 +727,7 @@ server for everyone and adding Google sign-in. Thank you, we are happy to take q
 | Ollama cevap vermiyor ya da çok yavaş | `python -m scripts.pick_ollama` çalıştırıp backend'i yeniden başlatın. İki sunucuya da ulaşılamıyorsa provanın videosunu gösterin. |
 | SQL Server'a bağlanamıyor | `sqllocaldb start MSSQLLocalDB` çalıştırın, sonra backend'i yeniden başlatın. |
 | Laptop ya da kurulumu bozuldu | Provanın videosunu oynatın. |
-| Bir hatadan sonra veri yanlış görünüyor | `python -m scripts.seed_demo --user demo --reset` çalıştırın (yaklaşık 10 saniye). Şifre ve 2FA anahtarı da yenilenir: QR kodu tekrar okutup giriş yapın, devam edin. |
+| Bir hatadan sonra veri yanlış görünüyor | `python -m scripts.seed_demo --user demo --reset --lang en` çalıştırın (yaklaşık 10 saniye). Şifre ve 2FA anahtarı da yenilenir: QR kodu tekrar okutup giriş yapın, devam edin. |
 | 2FA kodu kabul edilmiyor | Telefonun saati otomatik olsun (kodlar saate bağlı). Olmazsa seed'in kurulumda gösterdiği kurtarma kodu yok, o yüzden `python -m scripts.seed_demo --user demo --login-only` çalıştırıp yeni QR'ı okutun. |
 | Hiçbir şey çalışmıyor | Perşembe çekilen videoyu oynatın ve bu senaryoyu takip ederek adım adım üstünden anlatın. |
 

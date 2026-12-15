@@ -286,6 +286,18 @@ html {
   opacity: 0.55;
 }
 
+/* A row someone else just added. */
+@keyframes row-arrive {
+  from {
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 8px var(--accent-soft);
+  }
+}
+.row-arrive {
+  border-radius: 6px;
+  animation: row-arrive 2.4s var(--ease-out);
+}
+
 @keyframes pop-in {
   from {
     opacity: 0;
@@ -315,6 +327,7 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .animate-pop,
   .receipt-print,
+  .row-arrive,
   .skeleton {
     animation: none;
   }
