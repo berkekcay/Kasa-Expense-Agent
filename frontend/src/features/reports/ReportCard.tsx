@@ -53,7 +53,7 @@ export function ReportCard({ report, compact = false }: { report: SavedReport; c
 
   const data = run.data;
   return (
-    <section className="flex min-w-0 flex-col rounded-2xl border border-border bg-card p-5 shadow-card">
+    <section className="flex min-w-0 flex-col rounded-xl border border-border bg-card p-5">
       <div className="mb-3 flex items-start gap-2">
         <div className="min-w-0 flex-1">
           {editing ? (
@@ -77,7 +77,7 @@ export function ReportCard({ report, compact = false }: { report: SavedReport; c
               </button>
             </form>
           ) : (
-            <h2 className="truncate text-[15px] font-semibold tracking-tight" title={report.title}>
+            <h2 className="truncate text-[15px] font-medium tracking-tight" title={report.title}>
               {report.title}
             </h2>
           )}

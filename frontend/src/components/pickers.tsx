@@ -76,12 +76,15 @@ export function MonthPicker({
   max,
   label: labelProp,
   align = "left",
+  compact = false,
 }: {
   value: string;
   onChange: (month: string) => void;
   max?: string;
   label?: string;
   align?: "left" | "right";
+  /** Only the icon, for a page whose title already names the month. */
+  compact?: boolean;
 }) {
   const { open, setOpen, root } = usePopover();
   const [y, m] = parseYm(value) ?? [2026, 1];
@@ -94,7 +97,7 @@ export function MonthPicker({
   const longName = longMonthNames()[m - 1];
 
   return (
-    <div ref={root} className="relative inline-flex items-center rounded-lg border border-border bg-card shadow-card">
+    <div ref={root} className="relative inline-flex items-center rounded-lg border border-border-strong bg-card">
       <button type="button" aria-label={t("previousMonth")} className={ICON_BUTTON} onClick={() => onChange(shiftMonth(value, -1))}>
         <ChevronLeft className="size-4" />
       </button>
@@ -108,10 +111,10 @@ export function MonthPicker({
           setYear(y);
           setOpen((o) => !o);
         }}
-        className="inline-flex h-8 min-w-36 items-center justify-center gap-2 px-2 text-sm font-medium hover:text-accent"
+        className={`inline-flex h-8 items-center justify-center gap-2 px-2 text-sm font-medium hover:text-accent ${compact ? "" : "min-w-36"}`}
       >
         <CalendarDays aria-hidden className="size-4 text-muted" />
-        {longName} {y}
+        {!compact && `${longName} ${y}`}
         <ChevronDown aria-hidden className="size-3.5 text-muted" />
       </button>
       <button
@@ -130,7 +133,7 @@ export function MonthPicker({
               <button type="button" aria-label={t("previousYear")} className={ICON_BUTTON} onClick={() => setYear(year - 1)}>
                 <ChevronLeft className="size-4" />
               </button>
-              <span className="text-sm font-semibold tabular-nums">{year}</span>
+              <span className="text-sm font-medium tabular-nums">{year}</span>
               <button
                 type="button"
                 aria-label={t("nextYear")}
@@ -155,7 +158,7 @@ export function MonthPicker({
                       onChange(v);
                       setOpen(false);
                     }}
-                    className={`h-9 rounded-lg text-sm transition disabled:opacity-30 ${selected ? "bg-accent font-semibold text-accent-foreground" : "hover:bg-foreground/5"}`}
+                    className={`h-9 rounded-lg text-sm transition disabled:opacity-30 ${selected ? "bg-accent font-medium text-accent-foreground" : "hover:bg-foreground/5"}`}
                   >
                     {name}
                   </button>
@@ -225,7 +228,7 @@ function Calendar({
         <button type="button" aria-label={t("previousMonth")} className={ICON_BUTTON} onClick={() => setView(shiftMonth(view, -1))}>
           <ChevronLeft className="size-4" />
         </button>
-        <span className="text-sm font-semibold">{monthTitle}</span>
+        <span className="text-sm font-medium">{monthTitle}</span>
         <button type="button" aria-label={t("nextMonth")} className={ICON_BUTTON} onClick={() => setView(shiftMonth(view, 1))}>
           <ChevronRight className="size-4" />
         </button>
@@ -257,9 +260,9 @@ function Calendar({
               onClick={() => onPick(day)}
               className={`h-9 rounded-lg text-sm tabular-nums transition disabled:opacity-25 ${
                 selected
-                  ? "bg-accent font-semibold text-accent-foreground"
+                  ? "bg-accent font-medium text-accent-foreground"
                   : isToday
-                    ? "font-semibold text-accent ring-1 ring-accent/40 hover:bg-accent/10"
+                    ? "font-medium text-accent ring-1 ring-accent/40 hover:bg-accent/10"
                     : "hover:bg-foreground/5"
               }`}
             >
@@ -319,8 +322,8 @@ export function DatePicker({
   }
 
   return (
-    <div className={`flex min-w-0 flex-col gap-1 text-sm ${className}`}>
-      <span id={`${id}-label`} className={hideLabel ? "sr-only" : "text-muted"}>
+    <div className={`flex min-w-0 flex-col gap-1.5 text-sm ${className}`}>
+      <span id={`${id}-label`} className={hideLabel ? "sr-only" : "font-medium"}>
         {label}
         {required && <span aria-hidden> *</span>}
       </span>
@@ -331,7 +334,7 @@ export function DatePicker({
           aria-expanded={open}
           aria-labelledby={`${id}-label ${id}-value`}
           onClick={() => setOpen((o) => !o)}
-          className="flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-border bg-background px-3 text-left text-sm outline-none hover:border-border-strong focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
+          className="flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-border-strong bg-card px-3 text-left text-sm outline-none transition-[border-color] hover:border-muted/60 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
         >
           <CalendarDays aria-hidden className="size-4 shrink-0 text-muted" />
           <span id={`${id}-value`} className={`flex-1 truncate ${value ? "" : "text-muted"}`}>

@@ -116,7 +116,6 @@ export const messages = defineMessages({
     deviceOn: "{browser} on {os}",
     accounts: "Kasa account with two-step verification",
     accountDescSession: "You are signed in with your Kasa account.",
-    loginEmail: "Sign-in email",
     // data
     dataTitle: "Your data",
     dataDesc: "What Kasa reads from Gmail, and what it never does.",
@@ -238,7 +237,6 @@ export const messages = defineMessages({
     deviceOn: "{os} üzerinde {browser}",
     accounts: "İki adımlı doğrulamalı Kasa hesabı",
     accountDescSession: "Kasa hesabınla giriş yaptın.",
-    loginEmail: "Giriş e-postası",
     dataTitle: "Verilerin",
     dataDesc: "Kasa'nın Gmail'den ne okuduğu ve asla ne yapmadığı.",
     data1: "Sadece son 30 günün fiş, fatura ya da sipariş gibi görünen e-postaları (örneğin fatura, makbuz, dekont).",

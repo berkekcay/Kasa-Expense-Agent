@@ -53,7 +53,7 @@ export const inviteMessages = defineMessages({
     "reason.used_up": "This link has been used as many times as allowed. Ask your flatmate for a new one.",
     notFoundTitle: "Invite not found",
     notFound: "There is no invite with this link. Check that you copied all of it, or ask for a new one.",
-    goHome: "Go to the dashboard",
+    goHome: "Go to the summary",
     signingIn: "Taking you to sign in",
   },
   tr: {

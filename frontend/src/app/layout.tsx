@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Reddit_Mono, Reddit_Sans } from "next/font/google";
 import { Suspense } from "react";
 import { AppFrame, FrameLoading } from "@/components/AppFrame";
 import { LocaleRoot } from "@/components/LocaleRoot";
 import { ToastProvider } from "@/components/Toast";
-import { LOCALE_SCRIPT } from "@/lib/i18n";
-import { THEME_SCRIPT } from "@/lib/theme";
+import { BOOT_SCRIPT } from "@/lib/boot";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
+// Both families draw their own ₺ and Turkish letters. The mono is only for the receipt.
+const sans = Reddit_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-ui", display: "swap" });
+const mono = Reddit_Mono({ subsets: ["latin", "latin-ext"], variable: "--font-receipt", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Kasa", template: "%s · Kasa" },
@@ -19,17 +20,17 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f6f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0c0f" },
+    { media: "(prefers-color-scheme: light)", color: "#eceef6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d16" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // data-theme is set before paint by THEME_SCRIPT when the user picked light or dark.
-    <html lang="en" className={`h-full antialiased ${inter.variable}`} suppressHydrationWarning>
+    // data-theme is set before paint by BOOT_SCRIPT when the user picked light or dark.
+    <html lang="en" className={`h-full antialiased ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + LOCALE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full font-sans">
         <a

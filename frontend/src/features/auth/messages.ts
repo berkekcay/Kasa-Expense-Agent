@@ -94,6 +94,10 @@ export const messages = defineMessages({
     googleError: "Google sign-in did not work",
     missingFragment: "This page has no sign-in data. Start again from the sign-in page.",
     backToLogin: "Back to sign in",
+    sampleLabel: "Sample receipt",
+    sampleNote: "sample month",
+    sampleTotal: "TOTAL",
+    samplePitch: "Every month ends as one receipt. Kasa reads your receipts, statements and emails, you approve.",
   },
   tr: {
     email: "E-posta",
@@ -181,5 +185,9 @@ export const messages = defineMessages({
     googleError: "Google ile giriş yapılamadı",
     missingFragment: "Bu sayfada giriş bilgisi yok. Giriş sayfasından baştan başla.",
     backToLogin: "Girişe dön",
+    sampleLabel: "Örnek fiş",
+    sampleNote: "örnek ay",
+    sampleTotal: "TOPLAM",
+    samplePitch: "Her ayın sonu tek bir fiş. Fişlerini, ekstreni, maillerini Kasa okur, sen onaylarsın.",
   },
 });

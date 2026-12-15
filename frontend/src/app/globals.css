@@ -5,22 +5,22 @@
    Chart series colours are the dataviz reference palette, validated for colour-vision
    deficiency against these card surfaces in both modes. Use them in fixed slot order. */
 :root {
-  --background: #f5f6f8;
-  --foreground: #16181d;
+  --background: #ffffff;
+  --foreground: #161a2b;
   --card: #ffffff;
-  --card-hover: #f9fafb;
-  --sidebar: #ffffff;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --border-strong: #d1d5db;
-  --accent: #047857;
+  --card-hover: #f6f7fb;
+  --sidebar: #eceef6;
+  --muted: #5b6178;
+  --border: #e2e5ef;
+  --border-strong: #c9cede;
+  --accent: #2438c9;
   --accent-foreground: #ffffff;
-  --accent-soft: #ecfdf5;
-  --danger: #b91c1c;
-  --positive: #15803d;
-  --warning-text: #92400e;
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
-  --shadow-lg: 0 12px 32px -8px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.06);
+  --accent-soft: #e8ebff;
+  --danger: #b3261e;
+  --positive: #17703a;
+  --warning-text: #8a4b00;
+  --shadow: 0 1px 2px rgb(22 26 43 / 0.06);
+  --shadow-lg: 0 16px 40px -12px rgb(22 26 43 / 0.28), 0 2px 8px rgb(22 26 43 / 0.08);
 
   --series-1: #2a78d6;
   --series-2: #eb6834;
@@ -30,47 +30,57 @@
   --series-6: #008300;
   --series-7: #4a3aa7;
   --series-8: #e34948;
-  --series-other: #9ca3af;
-  --series-1-track: #cde2fb;
-  --series-1-soft: rgb(42 120 214 / 0.1);
+  --series-other: #9aa0b4;
+  --series-1-track: #dfe3fb;
+  --series-1-soft: rgb(36 56 201 / 0.08);
   /* Sequential ramp (one hue, light to dark) for the spending calendar. */
-  --seq-0: #eef2f7;
-  --seq-1: #cde2fb;
-  --seq-2: #8ebcf0;
-  --seq-3: #4f93e2;
-  --seq-4: #2a78d6;
-  --seq-5: #1a4f94;
+  --seq-0: #f0f2f9;
+  --seq-1: #d5dbfb;
+  --seq-2: #a9b4f5;
+  --seq-3: #7382ea;
+  --seq-4: #4557db;
+  --seq-5: #2438c9;
   /* Diverging pair for "more / less than last month"; neutral midpoint is the axis. */
   --diverge-up: #d95926;
-  --diverge-down: #2a78d6;
+  --diverge-down: #3d51d8;
 
   --status-good: #0ca30c;
   --status-warning: #fab219;
   --status-critical: #d03b3b;
 
-  --grid: #eceef1;
-  --axis: #d1d5db;
-  --axis-text: #6b7280;
+  --grid: #eceef5;
+  --axis: #cdd2e0;
+  --axis-text: #5b6178;
+
+  /* One series on its own (pace, trend, meters) wears the brand ink. */
+  --chart-main: #2438c9;
+
+  /* The receipt: thermal paper and its print. Used by <Receipt> only. */
+  --slot: #161a2b;
+  --paper: #ffffff;
+  --paper-ink: #1b1f33;
+  --paper-faint: #6a7088;
+  --paper-edge: rgb(22 26 43 / 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #0b0c0f;
-    --foreground: #ececef;
-    --card: #131418;
-    --card-hover: #181a1f;
-    --sidebar: #0f1013;
-    --muted: #9ca0aa;
-    --border: #23252b;
-    --border-strong: #32353d;
-    --accent: #34d399;
-    --accent-foreground: #04261b;
-    --accent-soft: rgb(52 211 153 / 0.1);
-    --danger: #f87171;
-    --positive: #4ade80;
-    --warning-text: #fbbf24;
+    --background: #131624;
+    --foreground: #e8eaf4;
+    --card: #131624;
+    --card-hover: #1b1f30;
+    --sidebar: #0b0d16;
+    --muted: #9ba2ba;
+    --border: #252a3c;
+    --border-strong: #3a4159;
+    --accent: #9aa7ff;
+    --accent-foreground: #0c1030;
+    --accent-soft: rgb(154 167 255 / 0.13);
+    --danger: #ff8a80;
+    --positive: #5fd08a;
+    --warning-text: #f5b84a;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4);
+    --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.4);
 
     --series-1: #3987e5;
     --series-2: #d95926;
@@ -80,41 +90,51 @@
     --series-6: #008300;
     --series-7: #9085e9;
     --series-8: #e66767;
-    --series-other: #6b7280;
-    --series-1-track: #1c3557;
-    --series-1-soft: rgb(57 135 229 / 0.12);
-    --seq-0: #1a1c21;
-    --seq-1: #1c3557;
-    --seq-2: #1f4f8a;
-    --seq-3: #2f6cbc;
-    --seq-4: #3987e5;
-    --seq-5: #8ebcf0;
+    --series-other: #6d748c;
+    --series-1-track: #262c4d;
+    --series-1-soft: rgb(154 167 255 / 0.12);
+    --seq-0: #1b1f30;
+    --seq-1: #262d55;
+    --seq-2: #37428a;
+    --seq-3: #5263c4;
+    --seq-4: #7584ea;
+    --seq-5: #9aa7ff;
     --diverge-up: #d95926;
-    --diverge-down: #3987e5;
+    --diverge-down: #7584ea;
 
-    --grid: #202227;
-    --axis: #34373e;
-    --axis-text: #9ca0aa;
+    --grid: #1f2435;
+    --axis: #3a4159;
+    --axis-text: #9ba2ba;
+
+    /* One series on its own (pace, trend, meters) wears the brand ink. */
+    --chart-main: #9aa7ff;
+
+    /* The receipt: thermal paper and its print. Used by <Receipt> only. */
+    --slot: #3a4159;
+  --paper: #dfe2ee;
+    --paper-ink: #1b1f33;
+    --paper-faint: #555b74;
+    --paper-edge: rgb(0 0 0 / 0.6);
   }
 }
 
 :root[data-theme="dark"] {
-  --background: #0b0c0f;
-  --foreground: #ececef;
-  --card: #131418;
-  --card-hover: #181a1f;
-  --sidebar: #0f1013;
-  --muted: #9ca0aa;
-  --border: #23252b;
-  --border-strong: #32353d;
-  --accent: #34d399;
-  --accent-foreground: #04261b;
-  --accent-soft: rgb(52 211 153 / 0.1);
-  --danger: #f87171;
-  --positive: #4ade80;
-  --warning-text: #fbbf24;
+  --background: #131624;
+  --foreground: #e8eaf4;
+  --card: #131624;
+  --card-hover: #1b1f30;
+  --sidebar: #0b0d16;
+  --muted: #9ba2ba;
+  --border: #252a3c;
+  --border-strong: #3a4159;
+  --accent: #9aa7ff;
+  --accent-foreground: #0c1030;
+  --accent-soft: rgb(154 167 255 / 0.13);
+  --danger: #ff8a80;
+  --positive: #5fd08a;
+  --warning-text: #f5b84a;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.4);
 
   --series-1: #3987e5;
   --series-2: #d95926;
@@ -124,21 +144,31 @@
   --series-6: #008300;
   --series-7: #9085e9;
   --series-8: #e66767;
-  --series-other: #6b7280;
-  --series-1-track: #1c3557;
-  --series-1-soft: rgb(57 135 229 / 0.12);
-  --seq-0: #1a1c21;
-  --seq-1: #1c3557;
-  --seq-2: #1f4f8a;
-  --seq-3: #2f6cbc;
-  --seq-4: #3987e5;
-  --seq-5: #8ebcf0;
+  --series-other: #6d748c;
+  --series-1-track: #262c4d;
+  --series-1-soft: rgb(154 167 255 / 0.12);
+  --seq-0: #1b1f30;
+  --seq-1: #262d55;
+  --seq-2: #37428a;
+  --seq-3: #5263c4;
+  --seq-4: #7584ea;
+  --seq-5: #9aa7ff;
   --diverge-up: #d95926;
-  --diverge-down: #3987e5;
+  --diverge-down: #7584ea;
 
-  --grid: #202227;
-  --axis: #34373e;
-  --axis-text: #9ca0aa;
+  --grid: #1f2435;
+  --axis: #3a4159;
+  --axis-text: #9ba2ba;
+
+  /* One series on its own (pace, trend, meters) wears the brand ink. */
+  --chart-main: #9aa7ff;
+
+  /* The receipt: thermal paper and its print. Used by <Receipt> only. */
+  --slot: #3a4159;
+  --paper: #dfe2ee;
+  --paper-ink: #1b1f33;
+  --paper-faint: #555b74;
+  --paper-edge: rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
@@ -156,7 +186,9 @@
   --color-danger: var(--danger);
   --color-positive: var(--positive);
   --color-warning: var(--warning-text);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-receipt), ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --shadow-card: var(--shadow);
   --shadow-pop: var(--shadow-lg);
 }
@@ -172,10 +204,24 @@ html {
 }
 
 body {
-  background: var(--background);
+  background: var(--sidebar);
   color: var(--foreground);
   overflow-wrap: anywhere;
-  font-feature-settings: "cv11", "ss01";
+}
+
+/* Browser parts follow the theme too. */
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+html {
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+  scrollbar-color: var(--border-strong) transparent;
+}
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 /* One visible focus style for every interactive element (keyboard users). In the base
@@ -186,6 +232,58 @@ body {
     outline-offset: 2px;
     border-radius: 6px;
   }
+  :where(a, button, [role="button"], summary) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(button:not(:disabled), summary) {
+    cursor: pointer;
+  }
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+  :where(select) {
+    background-color: var(--card);
+    color: var(--foreground);
+  }
+}
+
+/* The receipt: a torn bottom edge and one short "printing" reveal when a month opens. */
+.receipt {
+  --tooth: 14px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) calc(var(--tooth) / 2)
+      repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2 + 0.5px) no-repeat;
+}
+.receipt-shadow {
+  filter: drop-shadow(0 1px 1px var(--paper-edge)) drop-shadow(0 10px 18px var(--paper-edge));
+}
+.receipt-feed {
+  /* Cut at the slot, open at the sides and below so the shadow is not clipped. */
+  clip-path: inset(0 -2rem -3rem);
+}
+@keyframes receipt-print {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.receipt-print {
+  animation: receipt-print 900ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.leader {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  margin-bottom: 0.3em;
+  align-self: flex-end;
+  background: radial-gradient(circle, currentColor 0.6px, transparent 0.8px) left bottom / 6px 2px repeat-x;
+  height: 2px;
+  opacity: 0.55;
 }
 
 @keyframes pop-in {
@@ -199,7 +297,7 @@ body {
   }
 }
 .animate-pop {
-  animation: pop-in 120ms ease-out;
+  animation: pop-in 140ms var(--ease-out);
 }
 @keyframes shimmer {
   from {
@@ -216,6 +314,7 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-pop,
+  .receipt-print,
   .skeleton {
     animation: none;
   }

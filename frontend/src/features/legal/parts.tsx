@@ -32,8 +32,8 @@ export function TextPage({
       </div>
       {notice}
       {toc && toc.length > 0 && (
-        <nav aria-label={tocLabel} className="rounded-2xl border border-border bg-card p-5 shadow-card">
-          <h2 className="text-[15px] font-semibold tracking-tight">{tocLabel}</h2>
+        <nav aria-label={tocLabel} className="rounded-xl border border-border bg-card p-5">
+          <h2 className="text-[15px] font-medium tracking-tight">{tocLabel}</h2>
           <ol className="mt-3 grid list-decimal gap-x-8 gap-y-1.5 pl-5 text-sm marker:text-muted sm:grid-cols-2">
             {toc.map((s) => (
               <li key={s.id}>
@@ -45,7 +45,7 @@ export function TextPage({
           </ol>
         </nav>
       )}
-      <article className="flex flex-col gap-8 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-8">
+      <article className="flex flex-col gap-8 rounded-xl border border-border bg-card p-5 sm:p-8">
         {children}
       </article>
     </div>
@@ -55,7 +55,7 @@ export function TextPage({
 export function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className="scroll-mt-24">
-      <h2 id={id ? `${id}-title` : undefined} className="text-lg font-semibold tracking-tight">
+      <h2 id={id ? `${id}-title` : undefined} className="text-lg font-medium tracking-tight">
         {title}
       </h2>
       <div className="mt-3 flex flex-col gap-3 text-[15px] leading-relaxed text-foreground/90">{children}</div>
@@ -64,7 +64,7 @@ export function Section({ id, title, children }: { id?: string; title: string; c
 }
 
 export function SubHeading({ children }: { children: ReactNode }) {
-  return <h3 className="mt-2 text-[15px] font-semibold">{children}</h3>;
+  return <h3 className="mt-2 text-[15px] font-medium">{children}</h3>;
 }
 
 export function P({ children }: { children: ReactNode }) {

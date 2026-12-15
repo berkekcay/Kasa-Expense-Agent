@@ -21,6 +21,7 @@ import {
   Skeleton,
   Spinner,
   StatCard,
+  StatRow,
   errorMessage,
 } from "@/components/ui";
 import { messages } from "./messages";
@@ -131,7 +132,7 @@ export function SubscriptionsView() {
           const next = upcoming.data?.[0];
           return (
             <div className="flex flex-col gap-6">
-              <div className="grid gap-4 sm:grid-cols-3">
+              <StatRow>
                 <StatCard
                   icon={<Wallet />}
                   label={t("monthlyCost")}
@@ -152,7 +153,7 @@ export function SubscriptionsView() {
                     next ? t("nextFoot", { name: next.display_name, date: formatDate(next.next_expected_date) }) : t("noNextFoot")
                   }
                 />
-              </div>
+              </StatRow>
 
               <div className="grid items-start gap-6 lg:grid-cols-5">
                 <Card
@@ -228,13 +229,13 @@ function SubscriptionsSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-3">
-        <Skeleton className="h-28 rounded-2xl" />
-        <Skeleton className="h-28 rounded-2xl" />
-        <Skeleton className="h-28 rounded-2xl" />
+        <Skeleton className="h-28 rounded-xl" />
+        <Skeleton className="h-28 rounded-xl" />
+        <Skeleton className="h-28 rounded-xl" />
       </div>
       <div className="grid gap-6 lg:grid-cols-5">
-        <Skeleton className="h-80 rounded-2xl lg:col-span-3" />
-        <Skeleton className="h-80 rounded-2xl lg:col-span-2" />
+        <Skeleton className="h-80 rounded-xl lg:col-span-3" />
+        <Skeleton className="h-80 rounded-xl lg:col-span-2" />
       </div>
     </div>
   );
@@ -288,7 +289,7 @@ function UpcomingCard({
               {sameCurrency && rows.length > 1 && (
                 <p className="flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
                   <span className="text-muted">{t("totalDue")}</span>
-                  <Money amount={fromMinor(total)} currency={rows[0].currency} className="font-semibold tabular-nums" />
+                  <Money amount={fromMinor(total)} currency={rows[0].currency} className="font-medium tabular-nums" />
                 </p>
               )}
             </div>
@@ -346,8 +347,8 @@ function DateChip({ iso, muted = false }: { iso: string; muted?: boolean }) {
       aria-hidden
       className={`flex w-10 shrink-0 flex-col items-center overflow-hidden rounded-lg border border-border text-center ${muted ? "opacity-50" : ""}`}
     >
-      <span className="w-full bg-foreground/[0.05] text-[10px] leading-4 font-semibold text-muted uppercase">{mon}</span>
-      <span className="text-sm leading-6 font-semibold tabular-nums">{day}</span>
+      <span className="w-full bg-foreground/[0.05] text-[10px] leading-4 font-medium text-muted uppercase">{mon}</span>
+      <span className="text-sm leading-6 font-medium tabular-nums">{day}</span>
     </span>
   );
 }

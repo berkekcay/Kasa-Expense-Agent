@@ -86,7 +86,7 @@ export function Markdown({ text }: { text: string }) {
     const h = /^(#{1,6})\s+(.*)$/.exec(line);
     if (h) {
       blocks.push(
-        <p key={key} className="font-semibold">
+        <p key={key} className="font-medium">
           {inline(h[2], key)}
         </p>,
       );

@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "@/components/ui";
 import { ArrowLeft, LifeBuoy } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
@@ -28,18 +29,18 @@ export function NotFoundView() {
     <div className="mx-auto flex max-w-md flex-col items-center py-16 text-center sm:py-24">
       <Logo className="size-14" />
       <p className="mt-6 text-sm font-medium text-accent">{t("code")}</p>
-      <h1 className="mt-1 text-[26px] leading-tight font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
+      <h1 className="mt-1 text-2xl leading-tight font-medium tracking-tight sm:text-[28px]">{t("title")}</h1>
       <p className="mt-3 text-sm text-muted">{t("text")}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-2">
         <Link
           href="/"
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground shadow-card hover:brightness-110"
+          className={buttonClass("primary")}
         >
           <ArrowLeft aria-hidden className="size-4" /> {t("home")}
         </Link>
         <Link
           href="/help"
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-medium shadow-card hover:bg-card-hover"
+          className={buttonClass("ghost")}
         >
           <LifeBuoy aria-hidden className="size-4" /> {t("help")}
         </Link>

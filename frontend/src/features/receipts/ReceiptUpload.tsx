@@ -1,17 +1,16 @@
 "use client";
 
-import { ArrowRight, Camera, CircleCheck, ImageUp, Plus, RotateCcw, ScanLine, Sparkles, X } from "lucide-react";
+import { ArrowRight, Camera, CircleCheck, ImageUp, Plus, RotateCcw, ScanLine, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useEffect, useState } from "react";
 import { api, type ReceiptResult } from "@/lib/api";
 import { categoryLabel, common, sourceLabel } from "@/lib/commonMessages";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 import { useApi, useElapsed } from "@/lib/hooks";
-import { useT } from "@/lib/i18n";
-import { Alert, Badge, Button, Card, Empty, Money, PageHeader, Skeleton, cardLinkClass, errorMessage } from "@/components/ui";
-import { CategoryIcon } from "@/features/expenses/CategoryIcon";
+import { getLocale, useT } from "@/lib/i18n";
+import { Alert, Badge, Button, Card, Empty, PageHeader, Skeleton, cardLinkClass, errorMessage, buttonClass } from "@/components/ui";
+import { Receipt, ReceiptHead, ReceiptLine, ReceiptRule, ReceiptTotal, receiptLineClass } from "@/components/Receipt";
 import { ConversionNote } from "@/features/expenses/ExpenseList";
-import { Markdown } from "@/features/chat/Markdown";
 import { Dropzone, SlowProgress, fileSize } from "./Dropzone";
 import { messages } from "./messages";
 
@@ -28,7 +27,7 @@ export function ReceiptsHeader() {
       actions={
         <Link
           href="/expenses#add"
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium shadow-card hover:bg-card-hover"
+          className={buttonClass("ghost")}
         >
           <Plus aria-hidden className="size-4" /> {t("addByHand")}
         </Link>
@@ -189,68 +188,33 @@ export function ReceiptUpload() {
               <p className="flex items-center gap-1.5 font-medium text-positive">
                 <CircleCheck aria-hidden className="size-4" /> {t("saved")}
               </p>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <CategoryIcon category={expense.category} size="lg" />
-                  <div className="min-w-0">
-                    <p className="truncate text-lg font-semibold tracking-tight">{expense.merchant}</p>
-                    <p className="text-muted">
-                      {formatDate(expense.expense_date)}
-                      {expense.category && ` · ${categoryLabel(expense.category)}`}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <Money amount={expense.total} currency={expense.currency} className="text-2xl font-semibold tracking-tight tabular-nums" />
-                  <ConversionNote e={expense} />
-                </div>
-              </div>
-
-              {expense.items.length > 0 ? (
-                <div className="overflow-hidden rounded-xl border border-border">
-                  <table className="w-full text-sm">
-                    <caption className="sr-only">{t("linesCaption")}</caption>
-                    <thead className="bg-foreground/[0.03] text-xs text-muted">
-                      <tr>
-                        <th scope="col" className="px-3 py-2 text-left font-medium">
-                          {t("item")}
-                        </th>
-                        <th scope="col" className="px-3 py-2 text-right font-medium">
-                          {t("qty")}
-                        </th>
-                        <th scope="col" className="px-3 py-2 text-right font-medium">
-                          {t("amount")}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {expense.items.map((item, i) => (
-                        <tr key={i}>
-                          <td className="px-3 py-2">{item.description}</td>
-                          <td className="px-3 py-2 text-right text-muted tabular-nums">{item.quantity}</td>
-                          <td className="px-3 py-2 text-right">
-                            <Money amount={item.amount} currency={expense.currency} className="tabular-nums" />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot className="border-t border-border-strong">
-                      <tr>
-                        <th scope="row" colSpan={2} className="px-3 py-2.5 text-left font-semibold">
-                          {tc("total")}
-                        </th>
-                        <td className="px-3 py-2.5 text-right font-semibold">
-                          <Money amount={expense.total} currency={expense.currency} className="tabular-nums" />
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              ) : (
-                <p className="rounded-xl border border-dashed border-border px-3 py-4 text-center text-muted">
-                  {t("noLines")}
-                </p>
-              )}
+              <Receipt label={t("linesCaption")} printKey={expense.id}>
+                <ReceiptHead title={expense.merchant.toLocaleUpperCase("tr-TR")} note={formatDate(expense.expense_date)} />
+                <ReceiptRule />
+                {expense.items.length > 0 ? (
+                  <ul>
+                    {expense.items.map((item, i) => (
+                      <li key={i} className={receiptLineClass}>
+                        <ReceiptLine
+                          name={item.quantity === "1" || /x\s?\d/i.test(item.description) ? item.description : `${item.description} x${item.quantity}`}
+                          value={formatMoney(item.amount, expense.currency)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="py-2 text-center text-[var(--paper-faint)]">{t("noLines")}</p>
+                )}
+                <ReceiptRule />
+                <ReceiptTotal label={tc("total").toLocaleUpperCase(getLocale())} value={formatMoney(expense.total, expense.currency)} />
+                {expense.category && (
+                  <p className="flex items-baseline justify-between text-[var(--paper-faint)]">
+                    <span>{tc("category")}</span>
+                    <span>{categoryLabel(expense.category)}</span>
+                  </p>
+                )}
+              </Receipt>
+              <ConversionNote e={expense} />
 
               {result.warnings.length > 0 && (
                 <div className="flex flex-col gap-2">
@@ -259,17 +223,6 @@ export function ReceiptUpload() {
                       {w}
                     </Alert>
                   ))}
-                </div>
-              )}
-
-              {result.agent_message && (
-                <div className="rounded-xl bg-foreground/[0.04] px-4 py-3">
-                  <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted">
-                    <Sparkles aria-hidden className="size-3.5 text-accent" /> {t("kasaSays")}
-                  </p>
-                  <div className="text-foreground/90">
-                    <Markdown text={result.agent_message} />
-                  </div>
                 </div>
               )}
 

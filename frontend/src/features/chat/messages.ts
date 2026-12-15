@@ -3,7 +3,6 @@ import { defineMessages } from "@/lib/i18n";
 export const messages = defineMessages({
   en: {
     title: "Ask Kasa",
-    subtitle: "Questions in, answers and charts out. Kasa only sees your own data.",
     opening: "Opening the chat",
     modelOff: "No AI model configured",
     privacy: "Kasa only sees your own data",
@@ -81,13 +80,11 @@ export const messages = defineMessages({
     ex1: "Bu ay kategorilere göre ne kadar harcadım?",
     ex2: "Son 6 ayın harcamalarını çizgi grafik olarak göster",
     ex3: "Evde kim kime borçlu?",
-    ex4: "How much did I spend on groceries this month?",
     ex5: "Add 45 TL for coffee at Starbucks today",
     ex6: "Am I over any budget?",
   },
   tr: {
     title: "Kasa'ya sor",
-    subtitle: "Sorunu yaz, cevabı ve grafiği al. Kasa sadece senin verini görür.",
     opening: "Sohbet açılıyor",
     modelOff: "Yapay zeka modeli ayarlı değil",
     privacy: "Kasa sadece senin verini görür",
@@ -161,7 +158,6 @@ export const messages = defineMessages({
     ex1: "Bu ay kategorilere göre ne kadar harcadım?",
     ex2: "Son 6 ayın harcamalarını çizgi grafik olarak göster",
     ex3: "Evde kim kime borçlu?",
-    ex4: "How much did I spend on groceries this month?",
     ex5: "Bugün Starbucks'ta kahveye 45 TL verdim",
     ex6: "Bütçemi aştım mı?",
   },

@@ -9,7 +9,6 @@ export const messages = defineMessages({
     addExpense: "Add expense",
     // list card
     transactions: "Transactions",
-    transactionsIn: "Transactions in {month}",
     showing: "Showing {shown} of {total} expenses.",
     count: ({ n }) => (n === 1 ? "1 expense." : `${n} expenses.`),
     groupCount: ({ n }) => (n === 1 ? "1 expense" : `${n} expenses`),
@@ -89,7 +88,6 @@ export const messages = defineMessages({
     scanReceipt: "Fiş tara",
     addExpense: "Harcama ekle",
     transactions: "İşlemler",
-    transactionsIn: "{month} işlemleri",
     showing: "{total} harcamanın {shown} tanesi gösteriliyor.",
     count: ({ n }) => `${n} harcama.`,
     groupCount: ({ n }) => `${n} harcama`,

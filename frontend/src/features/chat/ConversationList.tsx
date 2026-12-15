@@ -1,7 +1,8 @@
 "use client";
 
-import { History, MessageSquareText, Plus, Trash2 } from "lucide-react";
+import { History, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { buttonClass } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { useApi, useDataVersion } from "@/lib/hooks";
@@ -23,12 +24,12 @@ export function ConversationList({ userId, current, busy }: { userId: string; cu
         type="button"
         disabled={busy}
         onClick={() => newConversation(userId)}
-        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-card text-sm font-medium shadow-card hover:bg-card-hover disabled:opacity-50"
+        className={buttonClass("ghost")}
       >
         <Plus aria-hidden className="size-4" /> {t("newConversation")}
       </button>
       {list.data !== null && items.length === 0 && <p className="px-1 py-2 text-xs text-muted">{t("noHistory")}</p>}
-      <ul className="flex max-h-[60vh] flex-col gap-0.5 overflow-y-auto">
+      <ul className="mt-1 flex min-h-0 flex-col gap-0.5 overflow-y-auto max-lg:max-h-[50vh]">
         {items.map((c) => {
           const active = c.id === current;
           return (
@@ -38,15 +39,12 @@ export function ConversationList({ userId, current, busy }: { userId: string; cu
                 disabled={busy}
                 aria-current={active ? "true" : undefined}
                 onClick={() => void openConversation(userId, c.id)}
-                className={`flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 pr-9 text-left text-sm transition disabled:opacity-60 ${
-                  active ? "bg-accent-soft text-accent" : "hover:bg-foreground/5"
+                className={`w-full rounded-lg px-2.5 py-2 pr-9 text-left text-sm transition-colors disabled:opacity-60 ${
+                  active ? "bg-foreground/[0.06]" : "hover:bg-foreground/[0.04]"
                 }`}
               >
-                <MessageSquareText aria-hidden className="mt-0.5 size-4 shrink-0 opacity-70" />
-                <span className="min-w-0">
-                  <span className={`block truncate ${active ? "font-medium" : ""}`}>{c.title}</span>
-                  <span className="block text-xs text-muted">{formatDateTime(c.updated_at)}</span>
-                </span>
+                <span className={`block truncate ${active ? "font-medium" : ""}`}>{c.title}</span>
+                <span className="block text-[13px] text-muted">{formatDateTime(c.updated_at)}</span>
               </button>
               {confirming === c.id ? (
                 <span className="absolute inset-y-1 right-1 flex items-center gap-1 rounded-md bg-card px-1 shadow-card">
@@ -87,15 +85,11 @@ export function ConversationList({ userId, current, busy }: { userId: string; cu
 
   return (
     <>
-      <aside aria-label={t("history")} className="hidden lg:block">
-        <div className="sticky top-6 rounded-2xl border border-border bg-card p-3 shadow-card">
-          <p className="mb-2 flex items-center gap-2 px-1 text-xs font-semibold tracking-wider text-muted uppercase">
-            <History aria-hidden className="size-3.5" /> {t("history")}
-          </p>
-          {body}
-        </div>
+      <aside aria-label={t("history")} className="hidden w-64 shrink-0 flex-col gap-4 border-r border-border p-4 pt-8 lg:flex">
+        <h1 className="px-1 text-xl leading-tight font-medium tracking-tight">{t("title")}</h1>
+        {body}
       </aside>
-      <details className="rounded-2xl border border-border bg-card p-3 shadow-card lg:hidden">
+      <details className="shrink-0 border-b border-border px-4 py-2.5 lg:hidden">
         <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium">
           <History aria-hidden className="size-4 text-muted" /> {t("history")}
           {items.length > 0 && <span className="text-xs text-muted">({items.length})</span>}

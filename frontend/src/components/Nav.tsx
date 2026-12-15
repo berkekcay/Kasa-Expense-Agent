@@ -1,28 +1,29 @@
 "use client";
 
 import {
+  ChartNoAxesColumn,
+  ChevronsUpDown,
   CircleHelp,
-  CreditCard,
-  FileBarChart,
   FileUp,
-  Home,
+  Gauge,
+  House,
   Inbox,
-  LayoutDashboard,
+  List,
   type LucideIcon,
   Menu,
   MessageSquareText,
   Monitor,
   Moon,
-  PiggyBank,
   Repeat,
   ScanLine,
   Settings,
   Sun,
+  WalletCards,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useChatBusy } from "@/features/chat/chatStore";
 import { api } from "@/lib/api";
 import { firebaseEnabled, signInWithGoogle, signOut, signOutSession } from "@/lib/auth";
@@ -31,15 +32,11 @@ import { useApi, useDataVersion, useMe } from "@/lib/hooks";
 import { LOCALES, defineMessages, setLocale, useLocale, useT } from "@/lib/i18n";
 import { type ThemeChoice, setTheme, useThemeChoice } from "@/lib/theme";
 import { switchUser, useAuthUser, useSession, useUserId } from "@/lib/user";
-import { Logo } from "./Logo";
+import { Brand } from "./Logo";
 
 const messages = defineMessages({
   en: {
-    overview: "Overview",
-    moneyIn: "Money in",
-    plan: "Plan",
-    shared: "Shared",
-    dashboard: "Dashboard",
+    dashboard: "Summary",
     chat: "Ask Kasa",
     reports: "Reports",
     expenses: "Expenses",
@@ -61,7 +58,7 @@ const messages = defineMessages({
     system: "System",
     dark: "Dark",
     language: "Language",
-    changeName: "Change your name in Settings",
+    account: "Account and display",
     devUser: "Dev user",
     switch: "Switch",
     signOut: "Sign out",
@@ -71,10 +68,6 @@ const messages = defineMessages({
     signInAccount: "Sign in",
   },
   tr: {
-    overview: "Genel",
-    moneyIn: "Harcamalar",
-    plan: "Plan",
-    shared: "Ortak",
     dashboard: "Özet",
     chat: "Kasa'ya sor",
     reports: "Raporlar",
@@ -97,7 +90,7 @@ const messages = defineMessages({
     system: "Sistem",
     dark: "Koyu",
     language: "Dil",
-    changeName: "Adını Ayarlar'dan değiştir",
+    account: "Hesap ve görünüm",
     devUser: "Dev kullanıcı",
     switch: "Geç",
     signOut: "Çıkış yap",
@@ -111,35 +104,24 @@ type Key = keyof (typeof messages)["en"];
 
 type Item = { href: string; label: Key; icon: LucideIcon };
 
-const GROUPS: { title: Key; items: Item[] }[] = [
-  {
-    title: "overview",
-    items: [
-      { href: "/", label: "dashboard", icon: LayoutDashboard },
-      { href: "/chat", label: "chat", icon: MessageSquareText },
-      { href: "/reports", label: "reports", icon: FileBarChart },
-    ],
-  },
-  {
-    title: "moneyIn",
-    items: [
-      { href: "/expenses", label: "expenses", icon: CreditCard },
-      { href: "/receipts", label: "receipts", icon: ScanLine },
-      { href: "/import", label: "import", icon: FileUp },
-      { href: "/inbox", label: "inbox", icon: Inbox },
-    ],
-  },
-  {
-    title: "plan",
-    items: [
-      { href: "/budgets", label: "budgets", icon: PiggyBank },
-      { href: "/subscriptions", label: "subscriptions", icon: Repeat },
-    ],
-  },
-  {
-    title: "shared",
-    items: [{ href: "/houses", label: "house", icon: Home }],
-  },
+// Three groups, told apart by spacing: what you look at daily, what you record, what you plan.
+const GROUPS: Item[][] = [
+  [
+    { href: "/", label: "dashboard", icon: WalletCards },
+    { href: "/chat", label: "chat", icon: MessageSquareText },
+    { href: "/inbox", label: "inbox", icon: Inbox },
+  ],
+  [
+    { href: "/expenses", label: "expenses", icon: List },
+    { href: "/receipts", label: "receipts", icon: ScanLine },
+    { href: "/import", label: "import", icon: FileUp },
+    { href: "/reports", label: "reports", icon: ChartNoAxesColumn },
+  ],
+  [
+    { href: "/budgets", label: "budgets", icon: Gauge },
+    { href: "/subscriptions", label: "subscriptions", icon: Repeat },
+    { href: "/houses", label: "house", icon: House },
+  ],
 ];
 
 const isActive = (href: string, pathname: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
@@ -165,7 +147,7 @@ export function Nav() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-sidebar/90 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background px-3 lg:hidden">
         <button
           type="button"
           aria-expanded={open}
@@ -175,67 +157,47 @@ export function Nav() {
             setOpen(true);
             setOpenedAt(pathname);
           }}
-          className="-ml-1 inline-flex size-9 items-center justify-center rounded-lg hover:bg-foreground/5"
+          className="inline-flex size-10 items-center justify-center rounded-lg hover:bg-foreground/5"
         >
-          <Menu className="size-5" />
+          <Menu aria-hidden className="size-5" />
         </button>
-        <Brand />
+        <Link href="/">
+          <Brand />
+        </Link>
       </header>
 
-      {open && (
-        <div aria-hidden className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)} />
-      )}
+      {open && <div aria-hidden className="fixed inset-0 z-40 bg-black/45 lg:hidden" onClick={() => setOpen(false)} />}
 
       <nav
         id="main-menu"
         aria-label={t("main")}
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-sidebar transition-transform duration-200 lg:translate-x-0 ${open ? "translate-x-0 shadow-pop" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col overscroll-contain bg-sidebar transition-[transform,visibility] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none lg:visible lg:w-60 lg:translate-x-0 ${open ? "visible translate-x-0 shadow-pop" : "invisible -translate-x-full"}`}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between px-5 lg:h-16">
-          <Brand />
+        <div className="flex h-14 shrink-0 items-center justify-between pr-3 pl-5 lg:h-16">
+          <Link href="/">
+            <Brand />
+          </Link>
           <button
             type="button"
             aria-label={t("closeMenu")}
             onClick={() => setOpen(false)}
-            className="inline-flex size-8 items-center justify-center rounded-lg text-muted hover:bg-foreground/5 lg:hidden"
+            className="inline-flex size-9 items-center justify-center rounded-lg text-muted hover:bg-foreground/5 lg:hidden"
           >
-            <X className="size-4" />
+            <X aria-hidden className="size-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-3 pb-4">
-          {GROUPS.map((group) => (
-            <div key={group.title} className="mt-4 first:mt-1">
-              <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-muted/80 uppercase">{t(group.title)}</p>
-              <ul className="flex flex-col gap-0.5">
-                {group.items.map((item) => (
-                  <NavLink key={item.href} item={item} active={isActive(item.href, pathname)} />
-                ))}
-              </ul>
-            </div>
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 pt-1 pb-4">
+          {GROUPS.map((items) => (
+            <ul key={items[0].href} className="flex flex-col gap-0.5">
+              {items.map((item) => (
+                <NavLink key={item.href} item={item} active={isActive(item.href, pathname)} />
+              ))}
+            </ul>
           ))}
         </div>
-        <div className="flex shrink-0 flex-col gap-3 border-t border-border p-3">
-          <ul>
-            <NavLink item={{ href: "/help", label: "help", icon: CircleHelp }} active={isActive("/help", pathname)} />
-            <NavLink item={{ href: "/settings", label: "settings", icon: Settings }} active={isActive("/settings", pathname)} />
-          </ul>
-          <div className="grid grid-cols-[1fr_auto] gap-2">
-            <ThemeSwitch />
-            <LanguageSwitch />
-          </div>
-          <UserBox />
-        </div>
+        <AccountBox pathname={pathname} />
       </nav>
     </>
-  );
-}
-
-function Brand() {
-  return (
-    <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-      <Logo className="size-8" />
-      <span className="text-[17px]">Kasa</span>
-    </Link>
   );
 }
 
@@ -249,11 +211,13 @@ function NavLink({ item, active }: { item: Item; active: boolean }) {
       <Link
         href={item.href}
         aria-current={active ? "page" : undefined}
-        className={`group flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition ${
-          active ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-foreground/5 hover:text-foreground"
+        className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[15px] transition-colors ${
+          active
+            ? "bg-background font-medium text-foreground shadow-card"
+            : "text-muted hover:bg-foreground/[0.05] hover:text-foreground"
         }`}
       >
-        <Icon aria-hidden className="size-[18px] shrink-0" strokeWidth={active ? 2.2 : 1.8} />
+        <Icon aria-hidden className={`size-[18px] shrink-0 ${active ? "text-accent" : ""}`} strokeWidth={1.75} />
         <span className="flex-1 truncate">{t(item.label)}</span>
         {item.href === "/chat" && chatBusy && (
           <span className="flex items-center gap-1.5 text-xs text-accent">
@@ -275,7 +239,7 @@ function InboxCount() {
   const n = pending.data?.length ?? 0;
   if (n === 0) return null;
   return (
-    <span className="min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] leading-5 font-semibold text-accent-foreground tabular-nums">
+    <span className="min-w-5 rounded-md bg-accent px-1.5 text-center text-xs leading-5 font-medium text-accent-foreground tabular-nums">
       {n}
       <span className="sr-only"> {t("pending")}</span>
     </span>
@@ -292,7 +256,7 @@ function ThemeSwitch() {
   const t = useT(messages);
   const choice = useThemeChoice();
   return (
-    <div role="radiogroup" aria-label={t("theme")} className="grid grid-cols-3 gap-1 rounded-lg bg-foreground/[0.04] p-1">
+    <div role="radiogroup" aria-label={t("theme")} className="grid flex-1 grid-cols-3 gap-0.5 rounded-lg bg-foreground/[0.06] p-0.5">
       {THEMES.map((theme) => {
         const Icon = theme.icon;
         const on = choice === theme.value;
@@ -304,7 +268,7 @@ function ThemeSwitch() {
             aria-checked={on}
             title={t(theme.label)}
             onClick={() => setTheme(theme.value)}
-            className={`flex h-7 items-center justify-center rounded-md text-xs transition ${on ? "bg-card font-medium text-foreground shadow-card" : "text-muted hover:text-foreground"}`}
+            className={`flex h-7 items-center justify-center rounded-md text-xs transition-colors ${on ? "bg-card font-medium text-foreground shadow-card" : "text-muted hover:text-foreground"}`}
           >
             <Icon aria-hidden className="size-3.5" />
             <span className="sr-only">{t(theme.label)}</span>
@@ -320,7 +284,7 @@ export function LanguageSwitch() {
   const t = useT(messages);
   const locale = useLocale();
   return (
-    <div role="radiogroup" aria-label={t("language")} className="flex gap-1 rounded-lg bg-foreground/[0.04] p-1">
+    <div role="radiogroup" aria-label={t("language")} className="flex gap-0.5 rounded-lg bg-foreground/[0.06] p-0.5">
       {LOCALES.map((l) => (
         <button
           key={l.value}
@@ -330,7 +294,7 @@ export function LanguageSwitch() {
           lang={l.value}
           title={l.label}
           onClick={() => setLocale(l.value)}
-          className={`h-7 rounded-md px-2 text-xs font-semibold uppercase transition ${locale === l.value ? "bg-card text-foreground shadow-card" : "text-muted hover:text-foreground"}`}
+          className={`h-7 rounded-md px-2.5 text-xs font-medium uppercase transition-colors ${locale === l.value ? "bg-card text-foreground shadow-card" : "text-muted hover:text-foreground"}`}
         >
           {l.value}
         </button>
@@ -339,45 +303,99 @@ export function LanguageSwitch() {
   );
 }
 
-function UserBox() {
+/** The signed-in person at the foot of the sidebar; opens settings, help, theme and language. */
+function AccountBox({ pathname }: { pathname: string }) {
   const t = useT(messages);
   const me = useMe();
   const userId = useUserId();
   const session = useSession();
   const auth = useAuthMode();
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [openedAt, setOpenedAt] = useState(pathname);
+  if (open && openedAt !== pathname) {
+    setOpen(false);
+    setOpenedAt(pathname);
+  }
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      box.current?.querySelector<HTMLButtonElement>("[data-account]")?.focus();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   const name = me.data?.display_name || session?.user?.display_name || userId || "?";
   const loginEmail = session
     ? (me.data?.login_email ?? me.data?.email ?? session.user?.login_email ?? session.user?.email ?? null)
     : null;
   // The dev switcher only makes sense when the server takes X-User-Id and nobody signed in.
   const devSwitch = !session && !firebaseEnabled && auth.mode === "dev";
+  const row = "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm hover:bg-foreground/[0.05]";
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border p-2.5">
-      <Link href="/settings" className="flex min-w-0 items-center gap-2.5" title={t("changeName")}>
+    <div ref={box} className="relative shrink-0 p-3">
+      {open && (
+        <div
+          id="account-menu"
+          className="animate-pop absolute inset-x-3 bottom-full flex origin-bottom flex-col gap-1 rounded-xl border border-border bg-card p-1.5 shadow-pop"
+        >
+          <Link href="/settings" className={row}>
+            <Settings aria-hidden className="size-4 text-muted" /> {t("settings")}
+          </Link>
+          <Link href="/help" className={row}>
+            <CircleHelp aria-hidden className="size-4 text-muted" /> {t("help")}
+          </Link>
+          <div className="my-1 flex gap-1.5">
+            <ThemeSwitch />
+            <LanguageSwitch />
+          </div>
+          {session ? (
+            <SignOutButton />
+          ) : firebaseEnabled ? (
+            <AccountMenu />
+          ) : devSwitch ? (
+            <>
+              <DevUserSwitcher compact />
+              <Link href="/login" className={`${row} justify-center text-accent`}>
+                {t("signInAccount")}
+              </Link>
+            </>
+          ) : null}
+        </div>
+      )}
+      <button
+        type="button"
+        data-account
+        aria-expanded={open}
+        aria-controls="account-menu"
+        title={t("account")}
+        onClick={() => {
+          setOpen((o) => !o);
+          setOpenedAt(pathname);
+        }}
+        className="flex w-full min-w-0 items-center gap-2.5 rounded-lg p-2 text-left transition-colors hover:bg-foreground/[0.05] aria-expanded:bg-foreground/[0.05]"
+      >
         <span
           aria-hidden
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent uppercase"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground text-sm font-medium text-background uppercase"
         >
           {name.slice(0, 1)}
         </span>
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{name}</span>
           {loginEmail && <span className="block truncate text-xs text-muted">{loginEmail}</span>}
           {devSwitch && <span className="block truncate text-xs text-muted">dev: {userId}</span>}
         </span>
-      </Link>
-      {session ? (
-        <SignOutButton />
-      ) : firebaseEnabled ? (
-        <AccountMenu />
-      ) : devSwitch ? (
-        <>
-          <DevUserSwitcher compact />
-          <Link href="/login" className="text-center text-xs font-medium text-accent hover:underline">
-            {t("signInAccount")}
-          </Link>
-        </>
-      ) : null}
+        <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted" />
+      </button>
     </div>
   );
 }

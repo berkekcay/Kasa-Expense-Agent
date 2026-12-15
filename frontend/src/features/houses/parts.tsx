@@ -33,7 +33,7 @@ export function MemberAvatar({
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold text-foreground ${sizing} ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-medium text-foreground ${sizing} ${className}`}
       style={{ background: `color-mix(in srgb, ${memberColor(house, userId)} 24%, var(--card))` }}
     >
       {initial(name)}
@@ -78,8 +78,8 @@ export function DateChip({ iso, tone = "neutral" }: { iso: string; tone?: "neutr
       aria-hidden
       className={`flex w-10 shrink-0 flex-col items-center overflow-hidden rounded-lg border border-border text-center ${tone === "muted" ? "opacity-60" : ""}`}
     >
-      <span className={`w-full text-[10px] leading-4 font-semibold uppercase ${head}`}>{mon}</span>
-      <span className="text-sm leading-6 font-semibold tabular-nums">{day}</span>
+      <span className={`w-full text-[10px] leading-4 font-medium uppercase ${head}`}>{mon}</span>
+      <span className="text-sm leading-6 font-medium tabular-nums">{day}</span>
     </span>
   );
 }

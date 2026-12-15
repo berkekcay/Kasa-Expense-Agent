@@ -22,8 +22,8 @@ export type Picker = {
 
 const BUTTON =
   "inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition [&>svg]:size-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50";
-const PRIMARY = "bg-accent text-accent-foreground shadow-card hover:brightness-110";
-const GHOST = "border border-border bg-card shadow-card hover:border-border-strong hover:bg-card-hover";
+const PRIMARY = "bg-accent text-accent-foreground hover:brightness-115";
+const GHOST = "border border-border-strong bg-card hover:bg-card-hover";
 
 export function Dropzone({
   pickers,
@@ -94,14 +94,14 @@ export function Dropzone({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       onClick={onZoneClick}
-      className={`relative flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed text-center transition ${
+      className={`relative flex flex-col items-center gap-4 rounded-xl border border-dashed text-center transition-colors ${
         filled ? "p-3 sm:p-4" : "cursor-pointer px-5 py-10"
       } ${
         over
           ? "border-accent bg-accent-soft"
           : disabled
             ? "border-border opacity-60"
-            : "border-border bg-foreground/[0.015] hover:border-border-strong"
+            : "border-border-strong hover:border-accent hover:bg-card-hover"
       } ${disabled ? "cursor-not-allowed" : ""}`}
     >
       {filled ? (
@@ -110,14 +110,14 @@ export function Dropzone({
         <>
           <span
             aria-hidden
-            className={`flex size-12 items-center justify-center rounded-2xl transition [&>svg]:size-6 ${
-              over ? "bg-accent text-accent-foreground" : "bg-accent-soft text-accent"
+            className={`flex items-center justify-center transition-transform [&>svg]:size-7 [&>svg]:stroke-[1.5] ${
+              over ? "-translate-y-1 text-accent" : "text-muted"
             }`}
           >
             {icon}
           </span>
           <div>
-            <p className="text-[15px] font-semibold">{over ? t("dropToAdd") : title}</p>
+            <p className="text-base font-medium">{over ? t("dropToAdd") : title}</p>
             {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
           </div>
         </>

@@ -10,7 +10,7 @@ import { formatDateTime } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
 import { useToast } from "@/components/Toast";
-import { Async, Badge, Button, Card, Empty, ErrorText, Skeleton, controlClass, errorMessage } from "@/components/ui";
+import { Async, Badge, Button, Card, Empty, ErrorText, Skeleton, controlClass, errorMessage, buttonClass } from "@/components/ui";
 import { inviteMessages } from "./messages";
 
 export const INVITE_CARD_ID = "invite-flatmates";
@@ -80,7 +80,7 @@ export function InviteCard({ house, className = "" }: { house: House; className?
         <ErrorText error={error} />
 
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold">{t("activeTitle")}</h3>
+          <h3 className="text-sm font-medium">{t("activeTitle")}</h3>
           <Async
             {...invites}
             label={t("loadingInvites")}
@@ -161,7 +161,7 @@ function InviteLink({ house, invite, focusOnCreate }: { house: House; invite: Ho
           href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium shadow-card hover:border-border-strong hover:bg-card-hover"
+          className={buttonClass("ghost", "sm")}
         >
           <MessageCircle aria-hidden className="size-3.5" /> {t("whatsapp")}
         </a>
@@ -215,7 +215,7 @@ function ActiveInvites({
                   </Badge>
                 </span>
                 <span className="block text-xs text-muted">
-                  {t("expires", { date: formatDateTime(invite.expires_at) })} · {name(invite.created_by)}
+                  {t("expires", { date: formatDateTime(invite.expires_at) })}, {name(invite.created_by)}
                 </span>
               </span>
               {confirm !== invite.id && (

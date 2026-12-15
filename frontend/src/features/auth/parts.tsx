@@ -9,10 +9,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { LanguageSwitch } from "@/components/Nav";
-import { Logo } from "@/components/Logo";
+import { Brand } from "@/components/Logo";
+import { Receipt, ReceiptHead, ReceiptLine, ReceiptRule, ReceiptTotal, receiptLineClass } from "@/components/Receipt";
 import { Alert, Button, ErrorText, Loading, Spinner, controlClass, errorMessage } from "@/components/ui";
 import { ApiError, type AuthStep, type Confirmed, type SignedIn, type TotpSetup, api, saveBlob } from "@/lib/api";
 import { signIn } from "@/lib/auth";
+import { categoryLabel } from "@/lib/commonMessages";
 import { useT } from "@/lib/i18n";
 import { messages } from "./messages";
 
@@ -63,7 +65,7 @@ export function useFocusOnMount<T extends HTMLElement>() {
 
 // --- layout -----------------------------------------------------------------------------------
 
-/** The centred card the auth pages live in. */
+/** The frame of the auth pages: the form, and a sample of what Kasa makes beside it. */
 export function AuthShell({
   title,
   subtitle,
@@ -82,30 +84,59 @@ export function AuthShell({
   languageSwitch?: boolean;
 }) {
   return (
-    <div className="relative isolate flex flex-1 flex-col items-center px-4 pt-6 pb-12 sm:pt-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(60%_100%_at_50%_0%,var(--accent-soft),transparent)]"
-      />
-      <div className="flex w-full max-w-[440px] items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-          <Logo className="size-9" />
-          <span className="text-lg">Kasa</span>
-        </Link>
-        {languageSwitch && <LanguageSwitch />}
-      </div>
-      <div className="mt-8 w-full max-w-[440px] sm:mt-12">
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8">
-          {step && <p className="mb-2 text-xs font-semibold tracking-wider text-accent uppercase">{step}</p>}
-          <h1 className="text-[22px] leading-tight font-semibold tracking-tight">{title}</h1>
-          {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
-          <div className="mt-6">{children}</div>
+    <div className="grid flex-1 bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="flex flex-col px-5 py-6 sm:px-10 sm:py-8">
+        <div className="flex items-center justify-between">
+          <Link href="/">
+            <Brand />
+          </Link>
+          {languageSwitch && <LanguageSwitch />}
         </div>
-        {footer && <p className="mt-6 text-center text-sm text-muted">{footer}</p>}
+        <div className="m-auto w-full max-w-sm py-12">
+          {step && <p className="mb-2 text-sm text-muted">{step}</p>}
+          <h1 className="text-[28px] leading-tight font-medium tracking-tight">{title}</h1>
+          {subtitle && <p className="mt-2 text-[15px] text-pretty text-muted">{subtitle}</p>}
+          <div className="mt-7">{children}</div>
+          {footer && <p className="mt-7 text-sm text-muted">{footer}</p>}
+        </div>
+      </div>
+      <div className="hidden items-center justify-center bg-sidebar p-10 lg:flex">
+        <SampleReceipt />
       </div>
     </div>
   );
 }
+
+/** What Kasa makes of a month, shown next to the sign-in form. Marked as a sample. */
+function SampleReceipt() {
+  const t = useT(messages);
+  return (
+    <div className="w-full max-w-sm">
+      <Receipt label={t("sampleLabel")}>
+        <ReceiptHead title="KASA" note={t("sampleNote")} />
+        <ReceiptRule />
+        <ul>
+          {SAMPLE.map(([category, amount]) => (
+            <li key={category} className={receiptLineClass}>
+              <ReceiptLine name={categoryLabel(category)} value={amount} />
+            </li>
+          ))}
+        </ul>
+        <ReceiptRule />
+        <ReceiptTotal label={t("sampleTotal")} value="₺9.474,50" />
+      </Receipt>
+      <p className="mx-auto mt-2 max-w-[34ch] text-center text-[15px] text-pretty text-muted">{t("samplePitch")}</p>
+    </div>
+  );
+}
+
+const SAMPLE = [
+  ["rent", "6.000,00"],
+  ["groceries", "1.842,50"],
+  ["utilities", "612,00"],
+  ["transport", "480,00"],
+  ["food", "540,00"],
+] as const;
 
 export const authLinkClass = "font-medium text-accent underline-offset-2 hover:underline";
 
@@ -174,8 +205,8 @@ export function TextInput({
   inputRef?: Ref<HTMLInputElement>;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 text-sm">
-      <label htmlFor={id} className="text-muted">
+    <div className="flex min-w-0 flex-col gap-1.5 text-sm">
+      <label htmlFor={id} className="font-medium">
         {label}
       </label>
       <input
@@ -213,8 +244,8 @@ export function PasswordInput({
   const t = useT(messages);
   const [shown, setShown] = useState(false);
   return (
-    <div className="flex min-w-0 flex-col gap-1 text-sm">
-      <label htmlFor={id} className="text-muted">
+    <div className="flex min-w-0 flex-col gap-1.5 text-sm">
+      <label htmlFor={id} className="font-medium">
         {label}
       </label>
       <div className="relative">
@@ -271,7 +302,7 @@ export function CodeInput({
 }) {
   return (
     <div className="flex flex-col gap-1 text-sm">
-      <label htmlFor={id} className="text-muted">
+      <label htmlFor={id} className="font-medium">
         {label}
       </label>
       <input
@@ -519,13 +550,13 @@ function SetupStep({
     <div className="flex flex-col gap-5">
       <ol className="flex flex-col gap-2 text-sm">
         <li className="flex gap-2.5">
-          <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
+          <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-medium text-accent">
             1
           </span>
           {t("setupStep1")}
         </li>
         <li className="flex gap-2.5">
-          <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
+          <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-medium text-accent">
             2
           </span>
           {t("setupStep2")}
@@ -550,7 +581,7 @@ function SetupStep({
       <div className="rounded-lg bg-foreground/[0.04] p-3 text-sm">
         <p className="text-muted">{t("cantScan")}</p>
         <div className="mt-2 flex items-center justify-between gap-2">
-          <code className="font-mono text-[15px] font-semibold tracking-wide break-all">{grouped}</code>
+          <code className="font-mono text-[15px] font-medium tracking-wide break-all">{grouped}</code>
           <Button variant="ghost" size="sm" onClick={() => void copy(setup.secret)} aria-label={t("copyKey")}>
             {copied ? <Check aria-hidden className="size-3.5" /> : <Copy aria-hidden className="size-3.5" />}
             {copied ? t("copied") : t("copy")}

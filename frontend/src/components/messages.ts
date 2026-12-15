@@ -50,7 +50,6 @@ export const pickerMessages = defineMessages({
 
 export const chartMessages = defineMessages({
   en: {
-    spendingByCategory: "Spending by category",
     dayRunning: "Day {day}, running total",
     paceLabel: "Running total, {month} against {previous}",
     lastSixMonths: "Spending in the last six months",
@@ -65,6 +64,7 @@ export const chartMessages = defineMessages({
     lessLegend: "Less",
     changeLabel: "Change per category against last month",
     onTrack: "On track",
+    pctUsed: "{pct}% used",
     closeToLimit: "Close to limit",
     overLimit: "Over limit",
     overall: "Overall",
@@ -76,7 +76,6 @@ export const chartMessages = defineMessages({
     over: "over",
   },
   tr: {
-    spendingByCategory: "Kategorilere göre harcama",
     dayRunning: "{day}. gün, biriken toplam",
     paceLabel: "Biriken toplam, {month} ile {previous}",
     lastSixMonths: "Son 6 ayın harcaması",
@@ -90,6 +89,7 @@ export const chartMessages = defineMessages({
     lessLegend: "Daha az",
     changeLabel: "Geçen aya göre kategori değişimi",
     onTrack: "Yolunda",
+    pctUsed: "%{pct} kullanıldı",
     closeToLimit: "Sınıra yakın",
     overLimit: "Sınır aşıldı",
     overall: "Genel",

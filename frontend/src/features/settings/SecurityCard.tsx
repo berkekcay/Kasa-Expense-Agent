@@ -341,12 +341,7 @@ function DevicesSection({ version }: { version: number }) {
                 const Icon = device.mobile ? Smartphone : Monitor;
                 return (
                   <li key={s.id} className="flex items-center gap-3 rounded-lg border border-border px-3 py-2.5">
-                    <span
-                      aria-hidden
-                      className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.05] text-foreground/70"
-                    >
-                      <Icon className="size-4" />
-                    </span>
+                    <Icon aria-hidden className="size-[18px] shrink-0 text-muted" strokeWidth={1.6} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium" title={s.user_agent ?? undefined}>
                         {device.label}

@@ -57,6 +57,9 @@ export function DataTable({ spec }: { spec: ChartSpec }) {
   );
 }
 
+/** More bars than this become rows, so their names stay level and readable. */
+const ROWS_FROM = 5;
+
 export function ChartView({ spec }: { spec: ChartSpec }) {
   const t = useT(messages);
   const points = useMemo(
@@ -82,7 +85,7 @@ export function ChartView({ spec }: { spec: ChartSpec }) {
         ...tooltipBase(t),
         trigger: "item" as const,
         formatter: (p: { name: string; value: number }) =>
-          `<b>${formatNumber(p.value)}</b><div style="color:${t.muted}">${esc(p.name)} · ${esc(yName)}</div>`,
+          `<b>${formatNumber(p.value)}</b><div style="color:${t.muted}">${esc(p.name)}, ${esc(yName)}</div>`,
       };
       if (spec.type === "pie") {
         return {
@@ -104,6 +107,37 @@ export function ChartView({ spec }: { spec: ChartSpec }) {
         };
       }
       const line = spec.type === "line";
+      if (!line && points.length > ROWS_FROM) {
+        return {
+          grid: { left: 0, right: 72, top: 4, bottom: 4, containLabel: true },
+          tooltip,
+          xAxis: { type: "value", show: false },
+          yAxis: {
+            type: "category",
+            inverse: true,
+            data: points.map((p) => p.x),
+            ...axisBase(t),
+            axisLine: { show: false },
+            splitLine: { show: false },
+          },
+          series: [
+            {
+              type: "bar",
+              name: yName,
+              barMaxWidth: 14,
+              data: points.map((p) => p.y),
+              itemStyle: { color: t.main, borderRadius: [0, 4, 4, 0] },
+              label: {
+                show: true,
+                position: "right",
+                color: t.foreground,
+                fontFamily: t.font,
+                formatter: (p: { value: number }) => formatNumber(p.value),
+              },
+            },
+          ],
+        };
+      }
       return {
         grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
         tooltip: line ? { ...tooltip, trigger: "axis", axisPointer: { lineStyle: { color: t.axis } } } : tooltip,
@@ -113,13 +147,7 @@ export function ChartView({ spec }: { spec: ChartSpec }) {
           boundaryGap: !line,
           ...axisBase(t),
           splitLine: { show: false },
-          // Every label, tilted when there are many bars, rather than every other one.
-          axisLabel: {
-            ...axisBase(t).axisLabel,
-            interval: 0,
-            rotate: points.length > 6 ? 30 : 0,
-            hideOverlap: true,
-          },
+          axisLabel: { ...axisBase(t).axisLabel, hideOverlap: true },
         },
         yAxis: {
           type: "value",
@@ -135,8 +163,8 @@ export function ChartView({ spec }: { spec: ChartSpec }) {
                 data: points.map((p) => p.y),
                 symbol: "circle",
                 symbolSize: 8,
-                lineStyle: { width: 2, color: t.series[0] },
-                itemStyle: { color: t.series[0], borderColor: t.card, borderWidth: 2 },
+                lineStyle: { width: 2, color: t.main },
+                itemStyle: { color: t.main, borderColor: t.card, borderWidth: 2 },
                 areaStyle: { color: t.soft },
               }
             : {
@@ -144,7 +172,7 @@ export function ChartView({ spec }: { spec: ChartSpec }) {
                 name: yName,
                 barMaxWidth: 24,
                 data: points.map((p) => p.y),
-                itemStyle: { color: t.series[0], borderRadius: [4, 4, 0, 0] },
+                itemStyle: { color: t.main, borderRadius: [4, 4, 0, 0] },
               },
         ],
       };
@@ -166,7 +194,11 @@ export function ChartView({ spec }: { spec: ChartSpec }) {
   return (
     <div className="mt-3 rounded-xl border border-border p-3 sm:p-4">
       {spec.title && <p className="mb-2 text-sm font-medium">{spec.title}</p>}
-      <EChart option={option} label={spec.title || `Chart of ${yName}`} className="h-64" />
+      <EChart
+        option={option}
+        label={spec.title || `Chart of ${yName}`}
+        className={spec.type === "bar" && points.length > ROWS_FROM ? "h-72" : "h-64"}
+      />
       {spec.type === "pie" && (
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Legend">
           {slices.map((s, i) => (
