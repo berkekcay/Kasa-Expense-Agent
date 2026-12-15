@@ -1,27 +1,21 @@
 "use client";
 
-import { ArrowDownRight, ArrowRight, ArrowUpRight, CalendarClock, Home, Inbox, PiggyBank, Plus, Receipt, ScanLine, TrendingUp } from "lucide-react";
+// The summary page. Left: how the month is going and the latest expenses. Right: the month's
+// receipt, then money between people and what is due next. Deeper charts live in Reports.
+
+import { ArrowRight, Inbox, Plus, ScanLine } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import {
-  BudgetMeter,
-  CategoryChange,
-  CategoryDonut,
-  PaceChart,
-  RankBars,
-  SpendCalendar,
-  Sparkline,
-  TrendBars,
-  categoryVar,
-} from "@/components/charts";
+import { type ReactNode, useState } from "react";
+import { BudgetMeter, PaceChart, Swatch, categoryVar } from "@/components/charts";
 import { MonthPicker } from "@/components/pickers";
+import { Async, Badge, Empty, Money, Skeleton, buttonClass, cardLinkClass, pageTitleClass } from "@/components/ui";
 import { PinnedReports } from "@/features/reports/ReportsView";
-import { Async, Badge, Card, Empty, Money, Skeleton, StatCard, cardLinkClass } from "@/components/ui";
 import { api, type Dashboard } from "@/lib/api";
 import { categoryLabel, common, periodLabel } from "@/lib/commonMessages";
-import { formatDate, formatMonth, fromMinor, todayIso } from "@/lib/format";
+import { formatDate, formatLongMonth, formatMoney, formatMonth, fromMinor, todayIso } from "@/lib/format";
 import { useApi, useDataVersion, useHydrated } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
+import { MonthReceipt } from "./MonthReceipt";
 import { messages } from "./messages";
 
 export function DashboardView() {
@@ -34,423 +28,322 @@ export function DashboardView() {
   const t = useT(messages);
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
-          <p className="mt-1.5 text-sm text-muted">
-            {shown ? t("subtitleMonth", { month: formatMonth(shown) }) : t("subtitleThisMonth")}
-          </p>
-        </div>
+    <div className="flex flex-col gap-6 sm:gap-8">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <h1 className={pageTitleClass}>{shown ? formatLongMonth(shown) : t("title")}</h1>
         <div className="flex flex-wrap items-center gap-2">
           {shown && (
-            <MonthPicker
-              value={shown}
-              max={thisMonth}
-              align="right"
-              onChange={(m) => setMonth(m === thisMonth ? "" : m)}
-            />
+            <MonthPicker compact value={shown} max={thisMonth} align="right" onChange={(m) => setMonth(m === thisMonth ? "" : m)} />
           )}
-          <Link
-            href="/receipts"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium shadow-card hover:bg-card-hover"
-          >
+          <Link href="/receipts" className={buttonClass("ghost")}>
             <ScanLine aria-hidden className="size-4" /> {t("scanReceipt")}
           </Link>
-          <Link
-            href="/expenses#add"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3 text-sm font-medium text-accent-foreground shadow-card hover:brightness-110"
-          >
+          <Link href="/expenses#add" className={buttonClass("primary")}>
             <Plus aria-hidden className="size-4" /> {t("addExpense")}
           </Link>
         </div>
       </header>
       <Async {...dash} label={t("loading")} fallback={<DashboardSkeleton />}>
-        {(d) => <DashboardBody d={d} isCurrent={!month} onPickMonth={(m) => setMonth(m === thisMonth ? "" : m)} />}
+        {(d) => <DashboardBody d={d} isCurrent={!month} />}
       </Async>
     </div>
   );
 }
 
+// Three blocks: the month, the side column, the lists. On wide screens the side column runs
+// along both; below that it comes right after the month, so the receipt stays near the total.
+const COLUMNS = "grid gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr]";
+
 function DashboardSkeleton() {
   return (
-    <div aria-hidden className="grid gap-4 lg:grid-cols-4">
-      <Skeleton className="h-40 rounded-2xl lg:col-span-2" />
-      <Skeleton className="h-40 rounded-2xl" />
-      <Skeleton className="h-40 rounded-2xl" />
-      <Skeleton className="h-80 rounded-2xl lg:col-span-2" />
-      <Skeleton className="h-80 rounded-2xl lg:col-span-2" />
+    <div aria-hidden className={COLUMNS}>
+      <div className="flex flex-col gap-6">
+        <Skeleton className="h-14 w-72" />
+        <Skeleton className="h-72" />
+        <Skeleton className="h-56" />
+      </div>
+      <Skeleton className="h-[30rem]" />
     </div>
   );
 }
 
-function DashboardBody({ d, isCurrent, onPickMonth }: { d: Dashboard; isCurrent: boolean; onPickMonth: (m: string) => void }) {
+/** An open section on the sheet: a title row over a hairline, no box around it. */
+function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="min-w-0">
+      <div className="flex items-baseline justify-between gap-3 border-b border-border pb-2.5">
+        <h2 className="text-base font-medium">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function DashboardBody({ d, isCurrent }: { d: Dashboard; isCurrent: boolean }) {
   const hydrated = useHydrated();
   const t = useT(messages);
   const tc = useT(common);
   const prevMonth = d.trend.length >= 2 ? d.trend[d.trend.length - 2].month : null;
   // Days so far: today in the current month, the whole month for past months.
   const today = hydrated ? todayIso() : null;
-  const daysSoFar = isCurrent && today && today.slice(0, 7) === d.month.slice(0, 7) ? Number(today.slice(8)) : d.daily.length;
-  const dailyAverage = fromMinor(Math.floor(d.total_minor / Math.max(1, daysSoFar)));
-  const runningTotals = useMemo(
-    () =>
-      d.daily
-        .slice(0, daysSoFar)
-        .reduce<number[]>((acc, x) => [...acc, (acc.at(-1) ?? 0) + x.total_minor / 100], []),
-    [d.daily, daysSoFar],
-  );
-  const houseNet = d.house_balances.reduce((s, h) => s + h.balance_minor, 0);
-  const sameCurrency = d.house_balances.every((h) => h.currency === d.currency);
-  const budgetsOver = d.budgets.filter((b) => b.level !== "ok").length;
+  const running = isCurrent && today !== null && today.slice(0, 7) === d.month.slice(0, 7);
+  const days = running ? Number(today.slice(8)) : d.daily.length;
   const empty = d.total_minor === 0 && d.trend.every((p) => p.total_minor === 0);
 
   return (
-    <div className="flex flex-col gap-6">
-      {d.pending_inbox > 0 && (
-        <Link
-          href="/inbox"
-          className="group flex items-center gap-3 rounded-2xl border border-accent/30 bg-accent-soft px-4 py-3 text-sm transition hover:border-accent/50"
-        >
-          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-            <Inbox className="size-4" />
-          </span>
-          <span className="flex-1">
-            <strong className="font-semibold">{d.pending_inbox}</strong>{" "}
-            {t("inboxWaiting", { n: d.pending_inbox })}
-          </span>
-          <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-accent">
-            {t("review")} <ArrowRight aria-hidden className="size-4 transition group-hover:translate-x-0.5" />
-          </span>
-        </Link>
-      )}
-
-      {/* KPIs: one hero number, three supporting tiles. */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-card sm:col-span-2 sm:p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-sm text-muted">{t("spentIn", { month: formatMonth(d.month) })}</p>
-              <p className="mt-1 text-5xl font-semibold tracking-tight">
-                <Money amount={d.total} currency={d.currency} />
-              </p>
-            </div>
-            <MonthDelta d={d} prevMonth={prevMonth} />
-          </div>
-          {runningTotals.length > 1 && <Sparkline values={runningTotals} label={t("runningTotal")} />}
-          <p className="text-xs text-muted">{t("totalNote", { currency: d.currency })}</p>
-        </div>
-        <StatCard
-          icon={<TrendingUp />}
-          label={t("dailyAverage")}
-          value={<Money amount={dailyAverage} currency={d.currency} />}
-          footer={t("overDays", { n: daysSoFar })}
-        />
-        <StatCard
-          icon={<PiggyBank />}
-          label={t("budgets")}
-          value={
-            d.budgets.length === 0 ? (
-              <span className="text-muted">{t("noneSet")}</span>
-            ) : budgetsOver === 0 ? (
-              <span>{t("allOnTrack")}</span>
-            ) : (
-              <span className="text-warning">{t("needLook", { n: budgetsOver })}</span>
-            )
-          }
-          footer={
-            <span className="flex flex-wrap items-center justify-between gap-2">
-              {d.budgets.length > 0 && <span>{t("budgetsThisMonth", { n: d.budgets.length })}</span>}
-              <Link href="/budgets" className={`${cardLinkClass} -ml-1.5`}>
-                {d.budgets.length === 0 ? t("setBudget") : tc("open")}
-              </Link>
-            </span>
-          }
-        />
-      </div>
-
-      <PinnedReports />
-
-      {empty ? (
-        <Card>
-          <Empty
-            icon={<Receipt />}
-            action={
-              <div className="flex flex-wrap justify-center gap-2">
-                <Link href="/expenses#add" className={cardLinkClass}>
-                  {t("addAnExpense")}
-                </Link>
-                <Link href="/receipts" className={cardLinkClass}>
-                  {t("scanAReceipt")}
-                </Link>
-                <Link href="/import" className={cardLinkClass}>
-                  {t("importStatement")}
-                </Link>
-              </div>
-            }
-          >
-            {t("noSpending")}
-          </Empty>
-        </Card>
-      ) : (
-        <>
-          <div className="grid gap-6 xl:grid-cols-5">
-            <Card
-              title={t("spendingPace")}
-              description={prevMonth ? t("paceAgainst", { month: formatMonth(prevMonth) }) : t("paceAgainstLastMonth")}
-              className="xl:col-span-3"
+    <div className={COLUMNS}>
+      <div className="flex min-w-0 flex-col gap-5">
+          {d.pending_inbox > 0 && (
+            <Link
+              href="/inbox"
+              className="group flex items-center gap-3 rounded-lg bg-accent-soft px-3.5 py-2.5 text-sm transition-colors hover:bg-accent/15"
             >
+              <Inbox aria-hidden className="size-[18px] shrink-0 text-accent" />
+              <span className="flex-1">{t("inboxWaiting", { n: d.pending_inbox })}</span>
+              <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-accent">
+                {t("review")}
+                <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          )}
+          {empty ? (
+            <Empty
+              action={
+                <div className="flex flex-wrap gap-4">
+                  <Link href="/expenses#add" className={cardLinkClass}>
+                    {t("addAnExpense")}
+                  </Link>
+                  <Link href="/receipts" className={cardLinkClass}>
+                    {t("scanAReceipt")}
+                  </Link>
+                  <Link href="/import" className={cardLinkClass}>
+                    {t("importStatement")}
+                  </Link>
+                </div>
+              }
+            >
+              {t("noSpending")}
+            </Empty>
+          ) : (
+            <>
+              <div>
+                <p className="text-[15px] text-muted">{t("spentSoFar")}</p>
+                <HeroAmount amount={d.total} currency={d.currency} />
+                <PaceSentence d={d} days={days} running={running} />
+              </div>
               <PaceChart
                 daily={d.daily}
                 previous={d.previous_daily}
-                uptoDay={daysSoFar}
+                uptoDay={days}
                 monthLabel={formatMonth(d.month)}
                 previousLabel={prevMonth ? formatMonth(prevMonth) : t("lastMonth")}
                 currency={d.currency}
               />
-            </Card>
-            <Card title={t("byCategory")} description={formatMonth(d.month)} className="xl:col-span-2">
-              {d.by_category.length === 0 ? (
-                <Empty>{t("noSpendingIn", { month: formatMonth(d.month) })}</Empty>
-              ) : (
-                <CategoryDonut rows={d.by_category} total={d.total} currency={d.currency} />
-              )}
-            </Card>
-          </div>
+            </>
+          )}
+      </div>
 
-          <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-            <Card title={t("lastSixMonths")} description={t("clickMonth")}>
-              <TrendBars points={d.trend} currency={d.currency} selected={d.month.slice(0, 7)} onPick={onPickMonth} />
-            </Card>
-            <Card title={t("calendar")} description={t("darkerDays")}>
-              <SpendCalendar daily={d.daily} currency={d.currency} />
-            </Card>
-            <Card title={t("topPlaces")} description={formatMonth(d.month)} className="lg:col-span-2 xl:col-span-1">
-              {d.top_merchants.length === 0 ? (
-                <Empty>{t("nothingYet")}</Empty>
-              ) : (
-                <RankBars
-                  rows={d.top_merchants.map((m) => ({ name: m.merchant, total: m.total, total_minor: m.total_minor }))}
-                  currency={d.currency}
-                  label={t("topPlacesThisMonth")}
-                  detail={(i) => t("visits", { n: d.top_merchants[i].count })}
-                />
-              )}
-            </Card>
-          </div>
+      <aside className="grid min-w-0 gap-10 sm:grid-cols-2 xl:row-span-2 xl:flex xl:flex-col xl:gap-8">
+        <MonthReceipt d={d} days={days} />
+        <div className="flex min-w-0 flex-col gap-8">
+          <HouseSection d={d} label={tc("open")} />
+          <UpcomingSection d={d} />
+        </div>
+      </aside>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Card title={t("compared")} description={t("comparedDescription")}>
-              <CategoryChange current={d.by_category} previous={d.previous_by_category} currency={d.currency} />
-            </Card>
-            <Card
-              title={t("budgets")}
-              description={formatMonth(d.month)}
-              actions={
-                <Link href="/budgets" className={cardLinkClass}>
-                  {t("manage")} <ArrowRight aria-hidden className="size-3.5" />
-                </Link>
-              }
-            >
-              {d.budgets.length === 0 ? (
-                <Empty
-                  icon={<PiggyBank />}
-                  action={
-                    <Link href="/budgets" className={cardLinkClass}>
-                      {t("setBudget")}
-                    </Link>
-                  }
-                >
-                  {t("noBudgets")}
-                </Empty>
-              ) : (
-                <div className="flex flex-col gap-5">
-                  {d.budgets.map((b) => (
-                    <BudgetMeter key={b.budget.id} status={b} />
-                  ))}
-                </div>
-              )}
-            </Card>
-          </div>
-        </>
-      )}
+      <div className="flex min-w-0 flex-col gap-10">
+        <PinnedReports />
 
-      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-        <Card
-          title={t("houseBalances")}
-          actions={
-            <Link href="/houses" className={cardLinkClass}>
-              {tc("open")} <ArrowRight aria-hidden className="size-3.5" />
+        <Section
+          title={t("budgets")}
+          action={
+            <Link href="/budgets" className={cardLinkClass}>
+              {d.budgets.length === 0 ? t("setBudget") : t("manage")}
             </Link>
           }
         >
-          {d.house_balances.length === 0 ? (
-            <Empty icon={<Home />}>{t("notInHouse")}</Empty>
+          {d.budgets.length === 0 ? (
+            <p className="pt-4 text-sm text-muted">{t("noBudgets")}</p>
           ) : (
-            <div className="flex flex-col gap-4">
-              {sameCurrency && d.house_balances.length > 1 && (
-                <p className="text-sm text-muted">
-                  {t("net")}{" "}
-                  <Money
-                    amount={fromMinor(houseNet)}
-                    currency={d.currency}
-                    signed
-                    className={`font-semibold ${houseNet >= 0 ? "text-positive" : "text-danger"}`}
-                  />
-                </p>
-              )}
-              <ul className="flex flex-col divide-y divide-border text-sm">
-                {d.house_balances.map((h) => (
-                  <li key={h.house_id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
-                    <span className="flex items-center gap-2.5 font-medium">
-                      <span aria-hidden className="flex size-8 items-center justify-center rounded-lg bg-foreground/[0.05]">
-                        <Home className="size-4 text-muted" />
-                      </span>
-                      {h.house_name}
-                    </span>
-                    {h.balance_minor === 0 ? (
-                      <Badge tone="positive">{t("allSettled")}</Badge>
-                    ) : h.balance_minor > 0 ? (
-                      <span className="text-right">
-                        <span className="block text-xs text-muted">{t("youAreOwed")}</span>
-                        <Money amount={h.balance} currency={h.currency} className="font-semibold text-positive" />
-                      </span>
-                    ) : (
-                      <span className="text-right">
-                        <span className="block text-xs text-muted">{t("youOwe")}</span>
-                        <Money amount={h.balance.replace(/^-/, "")} currency={h.currency} className="font-semibold text-danger" />
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+            <div className="grid gap-x-8 gap-y-6 pt-4 sm:grid-cols-2 2xl:grid-cols-3">
+              {d.budgets.map((b) => (
+                <BudgetMeter key={b.budget.id} status={b} />
+              ))}
             </div>
           )}
-        </Card>
+        </Section>
 
-        <Card
-          title={t("upcoming")}
-          description={t("next30Days")}
-          actions={
-            <Link href="/subscriptions" className={cardLinkClass}>
-              {t("all")} <ArrowRight aria-hidden className="size-3.5" />
-            </Link>
-          }
-        >
-          {d.upcoming_subscriptions.length === 0 ? (
-            <Empty icon={<CalendarClock />}>{t("noUpcoming")}</Empty>
-          ) : (
-            <ul className="flex flex-col divide-y divide-border text-sm">
-              {d.upcoming_subscriptions.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                  <span className="flex min-w-0 items-center gap-3">
-                    <DateChip iso={s.next_expected_date} />
-                    <span className="min-w-0">
-                      <span className="block truncate font-medium">{s.display_name}</span>
-                      <span className="text-xs text-muted capitalize">{periodLabel(s.period)}</span>
-                    </span>
-                  </span>
-                  <Money amount={s.amount} currency={s.currency} className="font-medium tabular-nums" />
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card
+        <Section
           title={t("recent")}
-          actions={
+          action={
             <Link href="/expenses" className={cardLinkClass}>
-              {t("all")} <ArrowRight aria-hidden className="size-3.5" />
+              {t("all")}
             </Link>
           }
-          className="lg:col-span-2 xl:col-span-1"
         >
           {d.recent_expenses.length === 0 ? (
-            <Empty icon={<Receipt />}>{t("noExpenses")}</Empty>
+            <p className="pt-4 text-sm text-muted">{t("noExpenses")}</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border text-sm">
-              {d.recent_expenses.map((e) => (
-                <li key={e.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                  <span className="flex min-w-0 items-center gap-3">
-                    <span
-                      aria-hidden
-                      className="relative flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.05] text-xs font-semibold text-foreground/70 uppercase"
-                    >
-                      {e.merchant.slice(0, 1)}
-                      <span
-                        className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-[var(--card)]"
-                        style={{ background: categoryVar(e.category ?? "") }}
-                      />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-2">
-                        <span className="truncate font-medium">{e.merchant}</span>
-                        {e.house_id !== null && <Badge>{tc("house")}</Badge>}
-                      </span>
-                      <span className="text-xs text-muted">
-                        {formatDate(e.expense_date)}
-                        {e.category && ` · ${categoryLabel(e.category)}`}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="text-right">
-                    <Money amount={e.my_amount} currency={e.currency} className="font-medium tabular-nums" />
-                    {e.house_id !== null && e.my_amount_minor !== e.total_minor && (
-                      <span className="block text-xs text-muted">
-                        {t("ofTotal")} <Money amount={e.total} currency={e.currency} />
-                      </span>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <RecentTable rows={d.recent_expenses} />
           )}
-        </Card>
+        </Section>
       </div>
     </div>
   );
 }
 
-/** "2026-10-27" as a small calendar chip: OCT / 27. */
-function DateChip({ iso }: { iso: string }) {
-  const label = formatDate(iso);
-  const [day, mon] = label.split(" ");
+/** The month's total, with the kuruş set back so the lira reads first. */
+function HeroAmount({ amount, currency }: { amount: string; currency: string }) {
+  const text = formatMoney(amount, currency);
+  const cut = text.lastIndexOf(",");
   return (
-    <span aria-hidden className="flex w-10 shrink-0 flex-col items-center overflow-hidden rounded-lg border border-border text-center">
-      <span className="w-full bg-foreground/[0.05] text-[10px] leading-4 font-semibold text-muted uppercase">{mon}</span>
-      <span className="text-sm leading-6 font-semibold tabular-nums">{day}</span>
-    </span>
+    <p className="mt-1 text-5xl leading-none font-medium tracking-[-0.03em] tabular-nums sm:text-6xl">
+      {cut > 0 ? (
+        <>
+          {text.slice(0, cut)}
+          <span className="text-muted">{text.slice(cut)}</span>
+        </>
+      ) : (
+        text
+      )}
+    </p>
   );
 }
 
-function MonthDelta({ d, prevMonth }: { d: Dashboard; prevMonth: string | null }) {
-  const cur = d.total_minor;
-  const prev = d.previous_month_total_minor;
+/** Compares like with like: the same number of days of the month before, not all of it. */
+function PaceSentence({ d, days, running }: { d: Dashboard; days: number; running: boolean }) {
   const t = useT(messages);
-  const prevLabel = prevMonth ? formatMonth(prevMonth) : null;
-  if (prev === 0)
-    return (
-      <p className="text-sm text-muted">
-        {prevLabel ? t("nothingSpentIn", { month: prevLabel }) : t("nothingSpentLastMonth")}
-      </p>
-    );
-  // A percentage of two integer totals; display only.
-  const pct = Math.round(((cur - prev) * 100) / prev);
-  const up = pct > 0;
+  const before = running
+    ? d.previous_daily.slice(0, days).reduce((s, x) => s + x.total_minor, 0)
+    : d.previous_month_total_minor;
+  const diff = d.total_minor - before;
+  if (before === 0) return <p className="mt-3 text-[15px] text-muted">{t("nothingSpentLastMonth")}</p>;
+  const amount = formatMoney(fromMinor(Math.abs(diff)), d.currency);
+  const key = diff === 0 ? "paceSame" : diff > 0 ? "paceMore" : "paceLess";
   return (
-    <div className="shrink-0 text-right">
-      <span
-        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-semibold ${
-          pct === 0 ? "bg-foreground/[0.05] text-muted" : up ? "bg-danger/10 text-danger" : "bg-positive/10 text-positive"
-        }`}
-      >
-        {pct !== 0 && (up ? <ArrowUpRight aria-hidden className="size-4" /> : <ArrowDownRight aria-hidden className="size-4" />)}
-        {pct === 0 ? t("same") : t(up ? "more" : "less", { pct: Math.abs(pct) })}
+    <p className="mt-3 text-[15px] text-muted">
+      {running ? t("paceFirstDays", { n: days }) : t("paceWholeMonth")}{" "}
+      <span className={diff > 0 ? "font-medium text-danger" : diff < 0 ? "font-medium text-positive" : "text-foreground"}>
+        {t(key, { amount })}
       </span>
-      <p className="mt-1 text-xs text-muted">
-        {prevLabel ? t("than", { month: prevLabel }) : t("thanLastMonth")} (<Money amount={d.previous_month_total} currency={d.currency} />)
-      </p>
-    </div>
+    </p>
+  );
+}
+
+function RecentTable({ rows }: { rows: Dashboard["recent_expenses"] }) {
+  const t = useT(messages);
+  const tc = useT(common);
+  return (
+    <table className="w-full text-[15px]">
+      <thead className="sr-only">
+        <tr>
+          <th scope="col">{tc("merchant")}</th>
+          <th scope="col">{tc("category")}</th>
+          <th scope="col">{tc("date")}</th>
+          <th scope="col">{tc("amount")}</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-border">
+        {rows.map((e) => (
+          <tr key={e.id}>
+            <td className="max-w-0 py-2.5 pr-3 sm:w-1/2">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="truncate">{e.merchant}</span>
+                {e.house_id !== null && <Badge>{tc("house")}</Badge>}
+              </span>
+              <span className="text-[13px] text-muted sm:hidden">{formatDate(e.expense_date)}</span>
+            </td>
+            <td className="py-2.5 pr-3 text-sm text-muted max-sm:hidden">
+              <span className="inline-flex items-center gap-2">
+                <Swatch color={categoryVar(e.category ?? "")} />
+                {e.category ? categoryLabel(e.category) : ""}
+              </span>
+            </td>
+            <td className="py-2.5 pr-3 text-sm whitespace-nowrap text-muted tabular-nums max-sm:hidden">
+              {formatDate(e.expense_date)}
+            </td>
+            <td className="py-2.5 text-right tabular-nums">
+              <Money amount={e.my_amount} currency={e.currency} />
+              {e.house_id !== null && e.my_amount_minor !== e.total_minor && (
+                <span className="block text-[13px] text-muted">
+                  {t("ofTotal")} <Money amount={e.total} currency={e.currency} />
+                </span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function HouseSection({ d, label }: { d: Dashboard; label: string }) {
+  const t = useT(messages);
+  return (
+    <Section
+      title={t("houseBalances")}
+      action={
+        <Link href="/houses" className={cardLinkClass}>
+          {label}
+        </Link>
+      }
+    >
+      {d.house_balances.length === 0 ? (
+        <p className="pt-4 text-sm text-muted">{t("notInHouse")}</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {d.house_balances.map((h) => (
+            <li key={h.house_id} className="flex items-baseline justify-between gap-3 py-3 text-[15px]">
+              <span className="min-w-0 truncate">{h.house_name}</span>
+              {h.balance_minor === 0 ? (
+                <span className="text-sm text-muted">{t("allSettled")}</span>
+              ) : (
+                <span className="text-right">
+                  <Money
+                    amount={h.balance.replace(/^-/, "")}
+                    currency={h.currency}
+                    className={`font-medium tabular-nums ${h.balance_minor > 0 ? "text-positive" : "text-danger"}`}
+                  />
+                  <span className="block text-[13px] text-muted">{t(h.balance_minor > 0 ? "youAreOwed" : "youOwe")}</span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+function UpcomingSection({ d }: { d: Dashboard }) {
+  const t = useT(messages);
+  return (
+    <Section
+      title={t("upcoming")}
+      action={
+        <Link href="/subscriptions" className={cardLinkClass}>
+          {t("all")}
+        </Link>
+      }
+    >
+      {d.upcoming_subscriptions.length === 0 ? (
+        <p className="pt-4 text-sm text-muted">{t("noUpcoming")}</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {d.upcoming_subscriptions.map((s) => (
+            <li key={s.id} className="flex items-baseline justify-between gap-3 py-3 text-[15px]">
+              <span className="min-w-0">
+                <span className="block truncate">{s.display_name}</span>
+                <span className="text-[13px] text-muted">
+                  {formatDate(s.next_expected_date)}, {periodLabel(s.period)}
+                </span>
+              </span>
+              <Money amount={s.amount} currency={s.currency} className="tabular-nums" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
   );
 }

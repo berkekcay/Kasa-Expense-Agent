@@ -2,11 +2,12 @@
 
 import { CalendarDays, ChevronDown, Download, FilterX, House, Pencil, Plus, ScanLine, Trash2, X } from "lucide-react";
 import Link from "next/link";
-import { type ButtonHTMLAttributes, type FormEvent, type ReactNode, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { type ButtonHTMLAttributes, type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { api, saveBlob, type Expense, type ExpenseChanges, type ExpenseFilters } from "@/lib/api";
 import { CATEGORIES } from "@/lib/categories";
 import { categoryLabel, common } from "@/lib/commonMessages";
-import { formatMonth, fromMinor, normalizeAmount, todayIso } from "@/lib/format";
+import { fromMinor, normalizeAmount, todayIso } from "@/lib/format";
 import { dataChanged, useApi } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
 import { useUserId } from "@/lib/user";
@@ -23,6 +24,7 @@ import {
   PageHeader,
   SelectField,
   Skeleton,
+  buttonClass,
   errorMessage,
 } from "@/components/ui";
 import { ExpenseList } from "./ExpenseList";
@@ -34,6 +36,9 @@ const SCOPES = ["all", "personal", "house"] as const;
 const PAGE = 50;
 
 type Scope = NonNullable<ExpenseFilters["scope"]>;
+
+/** A query value when it is one we know, otherwise no filter. */
+const pick = (value: string | null, known: (v: string) => boolean) => (value && known(value) ? value : "");
 
 const ICON_BUTTON =
   "inline-flex size-8 items-center justify-center rounded-lg text-muted transition hover:bg-foreground/5 hover:text-foreground disabled:pointer-events-none disabled:opacity-40 [&>svg]:size-4";
@@ -62,8 +67,8 @@ function FilterSelect({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`h-9 max-w-full min-w-0 appearance-none truncate rounded-lg border pr-8 pl-3 text-sm shadow-card outline-none transition hover:border-border-strong focus-visible:border-accent ${
-          active ? "border-accent/40 bg-accent-soft font-medium text-accent" : "border-border bg-card"
+        className={`h-9 max-w-full min-w-0 appearance-none truncate rounded-lg border pr-8 pl-3 text-sm outline-none transition-colors hover:bg-card-hover focus-visible:border-accent ${
+          active ? "border-accent/40 bg-accent-soft font-medium text-accent" : "border-border-strong bg-card"
         }`}
       >
         {children}
@@ -101,13 +106,13 @@ export function ExpensesHeader() {
         <>
           <Link
             href="/receipts"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium shadow-card hover:bg-card-hover"
+            className={buttonClass("ghost")}
           >
             <ScanLine aria-hidden className="size-4" /> {t("scanReceipt")}
           </Link>
           <a
             href="#add"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3 text-sm font-medium text-accent-foreground shadow-card hover:brightness-110"
+            className={buttonClass("primary")}
           >
             <Plus aria-hidden className="size-4" /> {t("addExpense")}
           </a>
@@ -122,10 +127,28 @@ export function ExpensesView() {
   const tc = useT(common);
   const userId = useUserId();
   const notify = useToast();
-  const [month, setMonth] = useState("");
-  const [category, setCategory] = useState("");
-  const [source, setSource] = useState<ExpenseFilters["source"]>("");
-  const [scope, setScope] = useState<Scope>("all");
+  // Filters live in the address, so a filtered list can be linked to, shared and reloaded.
+  const params = useSearchParams();
+  const [month, setMonth] = useState(() => pick(params.get("month"), (v) => /^\d{4}-(0[1-9]|1[0-2])$/.test(v)));
+  const [category, setCategory] = useState(() =>
+    pick(params.get("category"), (v) => v === "none" || (CATEGORIES as readonly string[]).includes(v)),
+  );
+  const [source, setSource] = useState<ExpenseFilters["source"]>(
+    () => pick(params.get("source"), (v) => (SOURCES as readonly string[]).includes(v)) as ExpenseFilters["source"],
+  );
+  const [scope, setScope] = useState<Scope>(
+    () => (pick(params.get("scope"), (v) => (SCOPES as readonly string[]).includes(v)) || "all") as Scope,
+  );
+  useEffect(() => {
+    const q = new URLSearchParams();
+    if (month) q.set("month", month);
+    if (category) q.set("category", category);
+    if (source) q.set("source", source);
+    if (scope !== "all") q.set("scope", scope);
+    const next = `${window.location.pathname}${q.size ? `?${q}` : ""}${window.location.hash}`;
+    if (next !== window.location.pathname + window.location.search + window.location.hash)
+      window.history.replaceState(null, "", next);
+  }, [month, category, source, scope]);
   const filters: ExpenseFilters = { month, category, source, scope };
   const first = useApi(() => api.listExpensePage({ ...filters, limit: PAGE }), [month, category, source, scope]);
 
@@ -268,27 +291,12 @@ export function ExpensesView() {
       : null;
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-      <Card
-        title={month ? t("transactionsIn", { month: formatMonth(month) }) : t("transactions")}
-        description={
-          <span aria-live="polite" className="block min-h-5">
-            {countText}
-          </span>
-        }
-        actions={
-          total && (
-            <div className="text-right">
-              <p className="text-xs text-muted">{tc("total")}</p>
-              <Money amount={total.amount} currency={total.currency} className="text-lg font-semibold tracking-tight tabular-nums" />
-            </div>
-          )
-        }
-      >
+    <div className="grid items-start gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <section aria-label={t("transactions")} className="min-w-0">
         <div
           role="group"
           aria-label={t("filters")}
-          className="-mx-5 mb-5 flex flex-wrap items-center gap-2 border-y border-border bg-foreground/[0.02] px-5 py-3 sm:-mx-6 sm:px-6"
+          className="flex flex-wrap items-center gap-2"
         >
           {month ? (
             <span className="inline-flex items-center gap-1">
@@ -302,7 +310,7 @@ export function ExpensesView() {
               type="button"
               onClick={() => setMonth(todayIso().slice(0, 7))}
               aria-label={t("monthAll")}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm shadow-card transition hover:border-border-strong"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-border-strong bg-card px-3 text-sm transition-colors hover:bg-card-hover"
             >
               <CalendarDays aria-hidden className="size-4 text-muted" />
               {tc("allMonths")}
@@ -355,6 +363,15 @@ export function ExpensesView() {
             {exporting ? t("exporting") : t("exportCsv")}
           </Button>
         </div>
+        <p className="mt-4 mb-6 flex min-h-6 items-baseline justify-between gap-3 text-[15px] text-muted">
+          <span aria-live="polite">{countText}</span>
+          {total && (
+            <span>
+              {tc("total")}{" "}
+              <Money amount={total.amount} currency={total.currency} className="font-medium text-foreground tabular-nums" />
+            </span>
+          )}
+        </p>
 
         <Async {...first} label={t("loadingExpenses")} fallback={<ListSkeleton />}>
           {(p) => (
@@ -408,7 +425,7 @@ export function ExpensesView() {
             </>
           )}
         </Async>
-      </Card>
+      </section>
 
       <AddExpense
         onSaved={() => {

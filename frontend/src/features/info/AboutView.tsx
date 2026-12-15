@@ -17,7 +17,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
 import { Alert, Card, cardLinkClass } from "@/components/ui";
 import { type Locale, useLocale } from "@/lib/i18n";
 import { ISSUES_URL, REPO_URL } from "./site";
@@ -196,24 +195,13 @@ const CONTENT: Record<Locale, Content> = {
   },
 };
 
-function IconTile({ icon: Icon }: { icon: LucideIcon }) {
-  return (
-    <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-      <Icon className="size-[18px]" />
-    </span>
-  );
-}
-
 export function AboutView() {
   const c = CONTENT[useLocale()];
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center gap-4">
-        <Logo className="size-12 shrink-0" />
-        <div className="min-w-0">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-tight sm:text-3xl">{c.title}</h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-muted">{c.subtitle}</p>
-        </div>
+      <header className="pt-4 pb-2 sm:pt-8">
+        <h1 className="max-w-[20ch] text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">{c.subtitle}</h1>
+        <p className="mt-4 text-[15px] text-muted">{c.title}</p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -250,15 +238,15 @@ export function AboutView() {
       </div>
 
       <section aria-labelledby="features-title">
-        <h2 id="features-title" className="mb-3 text-lg font-semibold tracking-tight">
+        <h2 id="features-title" className="border-b border-border pb-3 text-xl font-medium tracking-tight">
           {c.featuresTitle}
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid gap-x-12 sm:grid-cols-2">
           {c.features.map((f) => (
-            <li key={f.title} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-card">
-              <IconTile icon={f.icon} />
+            <li key={f.title} className="flex gap-4 border-b border-border py-5">
+              <f.icon aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" strokeWidth={1.6} />
               <div>
-                <h3 className="text-[15px] font-semibold tracking-tight">{f.title}</h3>
+                <h3 className="text-base font-medium">{f.title}</h3>
                 <p className="mt-1 text-sm text-muted">{f.text}</p>
               </div>
             </li>
@@ -270,9 +258,9 @@ export function AboutView() {
         <ul className="grid gap-5 md:grid-cols-2">
           {c.ai.map((a) => (
             <li key={a.title} className="flex gap-3">
-              <IconTile icon={a.icon} />
+              <a.icon aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" strokeWidth={1.6} />
               <div className="min-w-0">
-                <h3 className="text-[15px] font-semibold tracking-tight">{a.title}</h3>
+                <h3 className="text-base font-medium">{a.title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{a.text}</p>
               </div>
             </li>

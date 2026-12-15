@@ -105,7 +105,7 @@ export function RemindersPanel({
 
       <form onSubmit={onSubmit} className="flex flex-col gap-3 rounded-xl border border-border p-4">
         <div>
-          <h3 className="text-sm font-semibold">{t("remindTitle")}</h3>
+          <h3 className="text-sm font-medium">{t("remindTitle")}</h3>
           <p className="mt-0.5 text-xs text-muted">
             {t("remindHint")}
             {calendarReady && t("remindCalHint")}
@@ -170,7 +170,7 @@ export function RemindersPanel({
                         toMe: r.to_user === me ? 1 : 0,
                       })}
                     </span>
-                    <Money amount={r.amount} currency={r.currency} className="shrink-0 font-semibold tabular-nums" />
+                    <Money amount={r.amount} currency={r.currency} className="shrink-0 font-medium tabular-nums" />
                   </p>
                   <p className="mt-0.5 text-xs text-muted">
                     {t("due", { date: formatDate(r.due_date) })}

@@ -14,7 +14,7 @@ import { dataChanged } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
 import { useUserId } from "@/lib/user";
 import { useToast } from "@/components/Toast";
-import { Alert, Button, Card, ErrorText, Loading, cardLinkClass, errorMessage } from "@/components/ui";
+import { Alert, Button, Card, ErrorText, Loading, cardLinkClass, errorMessage, buttonClass } from "@/components/ui";
 import { preferHouse } from "@/features/houses/selection";
 import { inviteMessages } from "./messages";
 
@@ -85,7 +85,7 @@ export function InviteView({ code }: { code: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6 py-4 sm:py-10">
-      <h1 className="text-[26px] leading-tight font-semibold tracking-tight sm:text-3xl">{t("pageTitle")}</h1>
+      <h1 className="text-2xl leading-tight font-medium tracking-tight sm:text-[28px]">{t("pageTitle")}</h1>
       <Card>
         {state.status === "loading" && <Loading label={t("checking")} />}
         {state.status === "signin" && (
@@ -136,12 +136,12 @@ function Preview({
       <div className="flex items-center gap-4">
         <span
           aria-hidden
-          className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent [&>svg]:size-6"
+          className="shrink-0 text-accent [&>svg]:size-7 [&>svg]:stroke-[1.5]"
         >
           <Home />
         </span>
         <div className="min-w-0">
-          <h2 className="truncate text-xl font-semibold tracking-tight">{preview.house_name}</h2>
+          <h2 className="truncate text-xl font-medium tracking-tight">{preview.house_name}</h2>
           <p className="text-sm text-muted">{t("invitedBy", { who: preview.invited_by })}</p>
         </div>
       </div>
@@ -151,7 +151,7 @@ function Preview({
           <Alert tone="success">{t("alreadyMember")}</Alert>
           <Link
             href="/houses"
-            className="inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground shadow-card hover:brightness-110"
+            className={`${buttonClass("primary")} self-start`}
           >
             <Home aria-hidden className="size-4" /> {t("openHouse")}
           </Link>

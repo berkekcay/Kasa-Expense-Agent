@@ -1,20 +1,17 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { THEME_KEY } from "./boot";
 
 // Light, dark or "system" (follow the OS). The choice lives in localStorage and is applied
-// as html[data-theme] by THEME_SCRIPT before the first paint, so there is no flash.
+// as html[data-theme] by BOOT_SCRIPT (boot.ts) before the first paint, so there is no flash.
 
 export type ThemeChoice = "system" | "light" | "dark";
-const KEY = "kasa.theme";
 const listeners = new Set<() => void>();
-
-/** Runs inline in <head>; keep it tiny and dependency free. */
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 function read(): ThemeChoice {
   try {
-    const t = window.localStorage.getItem(KEY);
+    const t = window.localStorage.getItem(THEME_KEY);
     return t === "light" || t === "dark" ? t : "system";
   } catch {
     return "system";
@@ -23,8 +20,8 @@ function read(): ThemeChoice {
 
 export function setTheme(choice: ThemeChoice) {
   try {
-    if (choice === "system") window.localStorage.removeItem(KEY);
-    else window.localStorage.setItem(KEY, choice);
+    if (choice === "system") window.localStorage.removeItem(THEME_KEY);
+    else window.localStorage.setItem(THEME_KEY, choice);
   } catch {
     // storage blocked; the choice still applies to this page view
   }

@@ -14,7 +14,6 @@ import {
   UtensilsCrossed,
   Zap,
 } from "lucide-react";
-import { categoryVar } from "@/components/charts";
 
 const ICONS: Record<string, LucideIcon> = {
   groceries: ShoppingBasket,
@@ -31,18 +30,12 @@ const ICONS: Record<string, LucideIcon> = {
   other: Tag,
 };
 
-/** A small rounded square with the category's icon, tinted with the category's chart colour. */
+/** The category's line icon in a fixed-width box, so rows line up. Quiet on purpose. */
 export function CategoryIcon({ category, size = "md" }: { category: string | null; size?: "md" | "lg" }) {
   const Icon = (category && ICONS[category]) || Receipt;
-  const colour = category ? categoryVar(category) : "var(--muted)";
-  const box = size === "lg" ? "size-11 rounded-xl [&>svg]:size-5" : "size-9 rounded-lg [&>svg]:size-4";
   return (
-    <span
-      aria-hidden
-      className={`flex shrink-0 items-center justify-center ${box}`}
-      style={{ background: `color-mix(in oklab, ${colour} 15%, transparent)`, color: colour }}
-    >
-      <Icon />
+    <span aria-hidden className={`flex shrink-0 justify-center text-muted ${size === "lg" ? "w-7 [&>svg]:size-6" : "w-5 [&>svg]:size-[18px]"}`}>
+      <Icon strokeWidth={1.6} />
     </span>
   );
 }

@@ -140,16 +140,16 @@ export function PrivacyEn() {
       <Section id="sharing" title="Who else receives it">
         <List>
           <li>
-            <strong className="font-semibold">Google</strong>: the Gemini API reads receipt photos, PDF statements, emails
+            <strong className="font-medium">Google</strong>: the Gemini API reads receipt photos, PDF statements, emails
             and chat messages; Firebase Authentication handles sign-in; Gmail and Calendar if you connect them; Google
             Cloud Run hosts the app.
           </li>
           <li>
-            <strong className="font-semibold">Microsoft</strong>: Azure SQL Database stores the data in the planned public
+            <strong className="font-medium">Microsoft</strong>: Azure SQL Database stores the data in the planned public
             version.
           </li>
           <li>
-            <strong className="font-semibold">Your flatmates</strong>: members of a house you belong to see that
+            <strong className="font-medium">Your flatmates</strong>: members of a house you belong to see that
             house&apos;s bills, shares, payments and reminders, and your display name.
           </li>
         </List>
@@ -367,16 +367,16 @@ export function PrivacyTr() {
       <Section id="sharing" title="Veriler kimlere aktarılıyor">
         <List>
           <li>
-            <strong className="font-semibold">Google</strong>: Gemini API fiş fotoğraflarını, PDF ekstreleri,
+            <strong className="font-medium">Google</strong>: Gemini API fiş fotoğraflarını, PDF ekstreleri,
             e-postaları ve sohbet mesajlarını okur. Firebase Authentication girişi yönetir. Bağlarsan Gmail ve Takvim.
             Google Cloud Run uygulamayı barındırır.
           </li>
           <li>
-            <strong className="font-semibold">Microsoft</strong>: planlanan herkese açık sürümde verileri Azure SQL
+            <strong className="font-medium">Microsoft</strong>: planlanan herkese açık sürümde verileri Azure SQL
             Database saklar.
           </li>
           <li>
-            <strong className="font-semibold">Ev arkadaşların</strong>: üyesi olduğun bir evin diğer üyeleri o evin
+            <strong className="font-medium">Ev arkadaşların</strong>: üyesi olduğun bir evin diğer üyeleri o evin
             faturalarını, paylarını, ödemelerini, hatırlatmalarını ve görünen adını görür.
           </li>
         </List>

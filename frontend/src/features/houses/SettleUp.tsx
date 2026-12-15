@@ -58,11 +58,11 @@ export function BalanceBars({
           return (
             <li
               key={b.user_id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 text-sm sm:grid-cols-[9.5rem_minmax(0,1fr)_8.5rem]"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 text-[15px] sm:grid-cols-[8rem_minmax(0,1fr)_8.5rem]"
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <MemberAvatar house={house} userId={b.user_id} name={name(b.user_id)} size="sm" />
-                <span className={`truncate ${you ? "font-semibold" : "font-medium"}`}>{who}</span>
+                <span className={`truncate ${you ? "font-medium" : ""}`}>{who}</span>
               </span>
               <span className="text-right sm:col-start-3 sm:row-start-1">
                 <span aria-hidden>
@@ -73,7 +73,7 @@ export function BalanceBars({
                       amount={b.balance}
                       currency={cur}
                       signed
-                      className={`font-semibold tabular-nums ${owed ? "text-positive" : "text-danger"}`}
+                      className={`font-medium tabular-nums ${owed ? "text-positive" : "text-danger"}`}
                     />
                   )}
                 </span>
@@ -121,7 +121,7 @@ export function SettleUpPanel({
       {balances.transfers.length === 0 ? (
         <Empty icon={<CircleCheck />}>{t("everyoneSettled")}</Empty>
       ) : (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="divide-y divide-border">
           {balances.transfers.map((tr, i) => {
             const sentence = t("willPay", {
               from: tr.from_user === me ? t("youSubject") : name(tr.from_user),
@@ -133,21 +133,18 @@ export function SettleUpPanel({
             return (
               <li
                 key={i}
-                className={`flex flex-col gap-3 rounded-xl border p-3.5 transition ${active ? "border-accent/50 bg-accent-soft" : "border-border"}`}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <MemberAvatar house={house} userId={tr.from_user} name={name(tr.from_user)} size="sm" />
-                    <ArrowRight aria-hidden className="size-4 shrink-0 text-muted" />
-                    <MemberAvatar house={house} userId={tr.to_user} name={name(tr.to_user)} size="sm" />
-                    <span className="ml-1 min-w-0 truncate text-sm font-medium">{sentence}</span>
-                  </span>
-                  <Money amount={tr.amount} currency={cur} className="text-base font-semibold tabular-nums" />
-                </div>
+                <span className="flex min-w-0 flex-1 basis-56 items-center gap-2">
+                  <MemberAvatar house={house} userId={tr.from_user} name={name(tr.from_user)} size="sm" />
+                  <ArrowRight aria-hidden className="size-4 shrink-0 text-muted" />
+                  <MemberAvatar house={house} userId={tr.to_user} name={name(tr.to_user)} size="sm" />
+                  <span className="ml-1 min-w-0 text-[15px]">{sentence}</span>
+                </span>
+                <Money amount={tr.amount} currency={cur} className="text-[15px] font-medium tabular-nums" />
                 <Button
                   size="sm"
-                  variant={active ? "ghost" : "primary"}
-                  className="self-start"
+                  variant="ghost"
                   aria-label={active ? undefined : t("recordAria", { sentence })}
                   onClick={() => setDraft(active ? null : { from_user: tr.from_user, to_user: tr.to_user, amount: tr.amount })}
                 >
@@ -250,7 +247,7 @@ function PaymentForm({
       aria-label={t("recordTitle")}
     >
       <div>
-        <h3 className="text-sm font-semibold">{t("recordTitle")}</h3>
+        <h3 className="text-sm font-medium">{t("recordTitle")}</h3>
         <p className="mt-0.5 text-xs text-muted">{t("recordHint")}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -342,9 +339,7 @@ export function PaymentHistory({
           <li key={s.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
             <div className="flex items-center justify-between gap-3">
               <span className="flex min-w-0 items-center gap-3">
-                <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.05]">
-                  <HandCoins className="size-4 text-muted" />
-                </span>
+                <HandCoins aria-hidden className="size-[18px] shrink-0 text-muted" strokeWidth={1.6} />
                 <span className="min-w-0">
                   <span className="block truncate font-medium">
                     {t("paid", {
@@ -355,9 +350,9 @@ export function PaymentHistory({
                     })}
                   </span>
                   <span className="block text-xs text-muted">
-                    {formatDateTime(s.created_at)} ·{" "}
+                    {formatDateTime(s.created_at)},{" "}
                     {t("recordedBy", { who: s.created_by === me ? t("youObject") : name(s.created_by) })}
-                    {s.note && ` · ${s.note}`}
+                    {s.note && `. ${s.note}`}
                   </span>
                 </span>
               </span>

@@ -2,11 +2,12 @@
 
 // Turkish and English for the UI. Each feature keeps its own messages next to its code
 // (`features/<x>/messages.ts`) built with `defineMessages`, so teams never edit one shared
-// file. The locale lives in localStorage; `LOCALE_SCRIPT` sets <html lang> before the first
+// file. The locale lives in localStorage; `BOOT_SCRIPT` (boot.ts) sets <html lang> before the first
 // paint. The server always renders English; a Turkish user's browser switches right after
 // hydration.
 
 import { useSyncExternalStore } from "react";
+import { LOCALE_KEY } from "./boot";
 
 export type Locale = "en" | "tr";
 export const LOCALES: { value: Locale; label: string }[] = [
@@ -14,19 +15,15 @@ export const LOCALES: { value: Locale; label: string }[] = [
   { value: "tr", label: "Türkçe" },
 ];
 
-const KEY = "kasa.locale";
 const listeners = new Set<() => void>();
 let current: Locale = "en";
 let loaded = false;
-
-/** Runs inline in <head>: the saved choice, else the browser language. */
-export const LOCALE_SCRIPT = `try{var l=localStorage.getItem("${KEY}");if(l!=="en"&&l!=="tr")l=(navigator.language||"").toLowerCase().indexOf("tr")===0?"tr":"en";document.documentElement.lang=l}catch(e){}`;
 
 function read(): Locale {
   if (!loaded && typeof window !== "undefined") {
     loaded = true;
     try {
-      const saved = window.localStorage.getItem(KEY);
+      const saved = window.localStorage.getItem(LOCALE_KEY);
       current =
         saved === "en" || saved === "tr" ? saved : navigator.language.toLowerCase().startsWith("tr") ? "tr" : "en";
     } catch {
@@ -45,7 +42,7 @@ export function setLocale(locale: Locale) {
   current = locale;
   loaded = true;
   try {
-    window.localStorage.setItem(KEY, locale);
+    window.localStorage.setItem(LOCALE_KEY, locale);
   } catch {
     // storage blocked; the choice still applies to this page view
   }

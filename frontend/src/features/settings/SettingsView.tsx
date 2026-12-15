@@ -394,10 +394,8 @@ function DataCard() {
       <ul className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
         {DATA_POINTS.map(({ icon: Icon, key }) => (
           <li key={key} className="flex items-start gap-3">
-            <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.05] text-foreground/70">
-              <Icon className="size-4" />
-            </span>
-            <span className="pt-1.5 text-muted">{t(key)}</span>
+            <Icon aria-hidden className="mt-0.5 size-[18px] shrink-0 text-muted" strokeWidth={1.6} />
+            <span className="text-muted">{t(key)}</span>
           </li>
         ))}
       </ul>

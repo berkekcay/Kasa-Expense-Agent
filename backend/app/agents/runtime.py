@@ -24,6 +24,7 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
+from app.agents.grounding import GroundingPlugin
 from app.agents.guard import LoopGuardPlugin
 from app.config import get_settings
 from app.db.session import get_engine
@@ -105,7 +106,8 @@ def _runner(kind: str) -> Runner:
         app_name=f"{APP_NAME}-{kind}",
         agent=build(dialect),
         session_service=_session_service(),
-        plugins=[LoopGuardPlugin()],
+        # Only the chat answers free questions; the others report what they just read and saved.
+        plugins=[LoopGuardPlugin(), GroundingPlugin()] if kind == "chat" else [LoopGuardPlugin()],
     )
 
 

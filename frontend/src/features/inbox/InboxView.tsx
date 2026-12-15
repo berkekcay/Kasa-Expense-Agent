@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, type InboxFilter, type InboxItem, type ParsedExpense } from "@/lib/api";
 import { CATEGORIES } from "@/lib/categories";
-import { categoryLabel } from "@/lib/commonMessages";
+import { categoryLabel, common } from "@/lib/commonMessages";
 import { formatDate, formatDateTime, normalizeAmount } from "@/lib/format";
 import { dataChanged, useApi, useDataVersion } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
@@ -26,6 +26,7 @@ import {
   SelectField,
   Skeleton,
   Spinner,
+  buttonClass,
   cardLinkClass,
   errorMessage,
 } from "@/components/ui";
@@ -110,7 +111,7 @@ export function InboxView() {
             <EmailActions />
             <Link
               href="/import"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium shadow-card hover:border-border-strong hover:bg-card-hover"
+              className={buttonClass("ghost")}
             >
               <FileUp aria-hidden className="size-4" /> {t("importStatement")}
             </Link>
@@ -156,7 +157,7 @@ export function InboxView() {
                       </span>
                     }
                   >
-                    <span className="block text-base font-semibold text-foreground">{t("emptyTitle")}</span>
+                    <span className="block text-base font-medium text-foreground">{t("emptyTitle")}</span>
                     <span className="mt-1 block">{t("emptyText")}</span>
                   </Empty>
                 ) : (
@@ -164,9 +165,9 @@ export function InboxView() {
                 )}
               </Card>
             ) : (
-              <div className="flex flex-col gap-4">
+              <div className="overflow-hidden rounded-xl border border-border">
                 {selectable.length > 1 && (
-                  <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2.5 shadow-card sm:px-5">
+                  <div className="flex min-h-13 flex-wrap items-center gap-3 border-b border-border bg-card-hover px-4 py-2.5">
                     <label className="flex items-center gap-2.5 text-sm">
                       <input
                         type="checkbox"
@@ -178,6 +179,7 @@ export function InboxView() {
                         ? t("selectedOf", { n: chosen.length, total: selectable.length })
                         : t("selectAll", { n: selectable.length })}
                     </label>
+                    {chosen.length > 0 && (
                     <span className="ml-auto flex flex-wrap gap-2">
                       <Button size="sm" variant="ghost" disabled={chosen.length === 0 || bulkBusy !== null} onClick={() => bulk("reject")}>
                         {bulkBusy === "reject" ? <Spinner className="size-3.5" /> : <X aria-hidden className="size-3.5" />}
@@ -188,14 +190,16 @@ export function InboxView() {
                         {t("approveN", { n: chosen.length })}
                       </Button>
                     </span>
+                    )}
                   </div>
                 )}
-                <ul className="flex flex-col gap-4">
+                <ul className="divide-y divide-border">
                   {all.map((item) => (
                     <InboxCard
                       key={`${item.id}-${item.status}`}
                       item={item}
                       selectable={selectable.length > 1}
+                      showStatus={filter === "all"}
                       selected={selected.has(item.id)}
                       onToggle={() =>
                         setSelected((s) => {
@@ -220,11 +224,7 @@ export function InboxView() {
 
 function InboxSkeleton() {
   return (
-    <div aria-hidden className="flex flex-col gap-4">
-      <Skeleton className="h-52 rounded-2xl" />
-      <Skeleton className="h-52 rounded-2xl" />
-      <Skeleton className="h-52 rounded-2xl" />
-    </div>
+    <Skeleton className="h-72 rounded-xl" />
   );
 }
 
@@ -240,24 +240,17 @@ function draftOf(p: ParsedExpense | null): Draft {
   };
 }
 
-function SourceIcon({ source }: { source: InboxItem["source"] }) {
-  const Icon = source === "email" ? Mail : Landmark;
-  return (
-    <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground/[0.05] text-foreground/70">
-      <Icon className="size-4" />
-    </span>
-  );
-}
-
 function InboxCard({
   item,
   selectable,
+  showStatus,
   selected,
   onToggle,
   onChanged,
 }: {
   item: InboxItem;
   selectable: boolean;
+  showStatus: boolean;
   selected: boolean;
   onToggle: () => void;
   onChanged: (item: InboxItem) => void;
@@ -271,6 +264,9 @@ function InboxCard({
   const original = draftOf(item.parsed);
   const dirty = (Object.keys(draft) as (keyof Draft)[]).some((k) => draft[k] !== original[k]);
   const editable = item.status !== "approved";
+  // Rows stay one line high; the form opens on demand, or right away when nothing was read.
+  const [editing, setEditing] = useState(editable && !item.parsed);
+  const tc = useT(common);
   const received = item.source === "statement" ? formatDate(item.received_at) : formatDateTime(item.received_at);
 
   function parsedFromDraft(): ParsedExpense | null {
@@ -338,48 +334,63 @@ function InboxCard({
 
   const set = (k: keyof Draft) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [k]: e.target.value }));
   const suggested = item.parsed?.category ?? null;
+  const SourceIcon = item.source === "email" ? Mail : Landmark;
 
   return (
-    <li className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
-      <div className="flex items-start gap-3 sm:gap-4">
+    <li className="px-4 py-4">
+      <div className="flex items-start gap-3.5">
         {editable && selectable && (
           <input
             type="checkbox"
             checked={selected}
             onChange={onToggle}
             aria-label={t("selectItem", { title: item.title })}
-            className="mt-3 size-4 shrink-0 accent-[var(--accent)]"
+            className="mt-1 size-4 shrink-0 accent-[var(--accent)]"
           />
         )}
-        <SourceIcon source={item.source} />
         <div className="min-w-0 flex-1">
-          {/* Header: what it is, where it came from, how much. */}
-          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-            <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div className="min-w-0 flex-1 basis-60">
+              <p className="flex flex-wrap items-center gap-2 text-[15px]">
                 <span className="truncate font-medium">{item.title}</span>
-                <Badge tone={STATUS_TONE[item.status]}>{t(`status.${item.status}`)}</Badge>
+                {showStatus && <Badge tone={STATUS_TONE[item.status]}>{t(`status.${item.status}`)}</Badge>}
               </p>
-              <p className="mt-0.5 text-xs text-muted">
-                {item.source === "email" ? t("sourceEmail") : t("sourceStatement")}
-                {item.sender && ` · ${item.sender}`} · {received}
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
+                <SourceIcon aria-hidden className="size-3.5" />
+                <span>
+                  {item.source === "email" ? t("sourceEmail") : t("sourceStatement")}
+                  {item.sender && `, ${item.sender}`}, {received}
+                </span>
               </p>
             </div>
+            {suggested && (
+              <p className="inline-flex items-center gap-2 text-sm" title={editable ? t("suggested") : t("category")}>
+                <Swatch color={categoryVar(suggested)} />
+                {categoryLabel(suggested)}
+              </p>
+            )}
             {item.parsed && (
-              <div className="text-right">
-                <Money amount={item.parsed.total} currency={item.parsed.currency} className="text-lg font-semibold tracking-tight tabular-nums" />
-                {item.parsed.expense_date && <p className="text-xs text-muted">{formatDate(item.parsed.expense_date)}</p>}
+              <div className="w-28 text-right">
+                <Money amount={item.parsed.total} currency={item.parsed.currency} className="text-[15px] font-medium tabular-nums" />
+                {item.parsed.expense_date && <p className="text-[13px] text-muted">{formatDate(item.parsed.expense_date)}</p>}
+              </div>
+            )}
+            {editable && (
+              <div className="flex gap-2 max-sm:w-full">
+                <Button size="sm" variant="subtle" aria-expanded={editing} onClick={() => setEditing((v) => !v)} disabled={busy !== null}>
+                  {editing ? tc("close") : tc("edit")}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={reject} disabled={busy !== null || item.status === "rejected"} className="max-sm:ml-auto">
+                  {busy === "reject" && <Spinner className="size-3.5" />}
+                  {t("reject")}
+                </Button>
+                <Button size="sm" onClick={approve} disabled={busy !== null}>
+                  {busy === "approve" ? <Spinner className="size-3.5" /> : <Check aria-hidden className="size-3.5" />}
+                  {dirty ? t("saveAndApprove") : t("approve")}
+                </Button>
               </div>
             )}
           </div>
-
-          {suggested && (
-            <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-border px-2.5 py-1 text-xs">
-              <Swatch color={categoryVar(suggested)} />
-              <span className="text-muted">{editable ? t("suggested") : t("category")}</span>
-              <span className="font-medium">{categoryLabel(suggested)}</span>
-            </p>
-          )}
 
           {item.error && (
             <Alert tone="error" className="mt-3">
@@ -387,8 +398,8 @@ function InboxCard({
             </Alert>
           )}
 
-          {editable ? (
-            <div className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-6">
+          {editable && editing && (
+            <div className="mt-4 grid gap-3 rounded-lg bg-card-hover p-4 sm:grid-cols-6">
               <Field
                 label={t("merchant")}
                 value={draft.merchant}
@@ -425,8 +436,8 @@ function InboxCard({
                 ))}
               </SelectField>
             </div>
-          ) : (
-            item.parsed && (
+          )}
+          {!editable && item.parsed && (
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="text-muted">
                   {item.decided_at
@@ -439,13 +450,12 @@ function InboxCard({
                   </Link>
                 )}
               </div>
-            )
           )}
 
           {item.excerpt && (
-            <details className="group mt-3 text-sm">
+            <details className="group mt-2 text-[13px]">
               <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md text-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
-                <ArrowRight aria-hidden className="size-3.5 transition group-open:rotate-90" />
+                <ArrowRight aria-hidden className="size-3.5 transition-transform group-open:rotate-90" />
                 {item.source === "email" ? t("showEmail") : t("showStatement")}
               </summary>
               {/* Plain text only: email content is never rendered as HTML. */}
@@ -455,31 +465,14 @@ function InboxCard({
             </details>
           )}
 
-          {editable && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-              {item.parsed && item.parsed.items.length > 0 && (
-                <span className="text-xs text-muted">{t("linesRead", { n: item.parsed.items.length })}</span>
-              )}
-              {dirty && (
-                <>
-                  <Button size="sm" variant="subtle" onClick={() => setDraft(original)} disabled={busy !== null}>
-                    <RotateCcw aria-hidden className="size-3.5" /> {t("undo")}
-                  </Button>
-                  <Button size="sm" variant="subtle" onClick={save} disabled={busy !== null}>
-                    {busy === "save" && <Spinner className="size-3.5" />} {t("saveChanges")}
-                  </Button>
-                </>
-              )}
-              <span className="ml-auto flex flex-wrap gap-2">
-                <Button size="sm" variant="ghost" onClick={reject} disabled={busy !== null || item.status === "rejected"}>
-                  {busy === "reject" ? <Spinner className="size-3.5" /> : <X aria-hidden className="size-3.5" />}
-                  {t("reject")}
-                </Button>
-                <Button size="sm" onClick={approve} disabled={busy !== null}>
-                  {busy === "approve" ? <Spinner className="size-3.5" /> : <Check aria-hidden className="size-3.5" />}
-                  {dirty ? t("saveAndApprove") : t("approve")}
-                </Button>
-              </span>
+          {editable && dirty && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button size="sm" variant="ghost" onClick={save} disabled={busy !== null}>
+                {busy === "save" && <Spinner className="size-3.5" />} {t("saveChanges")}
+              </Button>
+              <Button size="sm" variant="subtle" onClick={() => setDraft(original)} disabled={busy !== null}>
+                <RotateCcw aria-hidden className="size-3.5" /> {t("undo")}
+              </Button>
             </div>
           )}
           <div aria-live="polite">

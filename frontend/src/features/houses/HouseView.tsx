@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Home, Plus, Receipt, Trash2, UserPlus, Wallet, X } from "lucide-react";
+import { Home, Plus, Receipt, Trash2, UserPlus, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { api, type Balances, type Expense, type House } from "@/lib/api";
 import { categoryLabel, common } from "@/lib/commonMessages";
@@ -9,7 +9,6 @@ import { dataChanged, useApi, useDataVersion, useHydrated } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
 import { useUserId } from "@/lib/user";
 import { useToast } from "@/components/Toast";
-import { categoryVar } from "@/components/charts";
 import {
   Async,
   Badge,
@@ -22,8 +21,11 @@ import {
   SelectField,
   Skeleton,
   StatCard,
+  StatRow,
+  pageTitleClass,
   errorMessage,
 } from "@/components/ui";
+import { CategoryIcon } from "@/features/expenses/CategoryIcon";
 import { ConversionNote } from "@/features/expenses/ExpenseList";
 import { InviteCard, focusInviteCard } from "@/features/invites/InviteCard";
 import { inviteMessages } from "@/features/invites/messages";
@@ -84,14 +86,10 @@ function HouseSkeleton() {
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-8 w-64" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Skeleton className="h-32 rounded-2xl" />
-        <Skeleton className="h-32 rounded-2xl" />
-        <Skeleton className="h-32 rounded-2xl" />
-      </div>
+      <Skeleton className="h-28 rounded-xl" />
       <div className="grid gap-6 xl:grid-cols-5">
-        <Skeleton className="h-72 rounded-2xl xl:col-span-3" />
-        <Skeleton className="h-72 rounded-2xl xl:col-span-2" />
+        <Skeleton className="h-72 rounded-xl xl:col-span-3" />
+        <Skeleton className="h-72 rounded-xl xl:col-span-2" />
       </div>
     </div>
   );
@@ -121,10 +119,10 @@ function NoHouse({ onCreated }: { onCreated: (h: House) => void }) {
 /** Same type scale as PageHeader, but the subtitle can hold avatars. */
 function PageTitle({ title, subtitle, actions }: { title: string; subtitle: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
+    <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-tight sm:text-3xl">{title}</h1>
-        <div className="mt-1.5 text-sm text-muted">{subtitle}</div>
+        <h1 className={pageTitleClass}>{title}</h1>
+        <div className="mt-2 text-[15px] text-muted">{subtitle}</div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -182,7 +180,7 @@ function HouseDetail({
           <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <AvatarStack house={house} />
             <span>
-              {joinNames(names)} · {house.currency}
+              {joinNames(names)}
             </span>
           </span>
         }
@@ -197,7 +195,7 @@ function HouseDetail({
                   id="house-select"
                   value={house.id}
                   onChange={(e) => onSelect(Number(e.target.value))}
-                  className="h-9 max-w-48 rounded-lg border border-border bg-card px-2 text-sm font-medium shadow-card outline-none hover:border-border-strong focus:border-accent focus:ring-2 focus:ring-accent/30"
+                  className="h-9 max-w-48 rounded-lg border border-border-strong bg-card px-2 text-sm font-medium outline-none hover:bg-card-hover focus:border-accent focus:ring-3 focus:ring-accent/20"
                 >
                   {houses.map((h) => (
                     <option key={h.id} value={h.id}>
@@ -245,46 +243,63 @@ function HouseDetail({
 
       <HouseStats house={house} me={me} balances={balances.data} expenses={expenses.data} />
 
-      <div className="grid gap-6 xl:grid-cols-5">
-        <Card title={t("balancesTitle")} description={t("balancesDesc")} className="xl:col-span-3">
-          <Async {...balances} label={t("loadingBalances")} fallback={<RowsSkeleton rows={house.members.length} />}>
-            {(b) => <BalanceBars house={house} balances={b} me={me} name={name} />}
-          </Async>
-        </Card>
-        <Card title={t("settleTitle")} description={t("settleDesc")} className="xl:col-span-2">
-          <Async {...balances} label={t("loadingTransfers")} fallback={<RowsSkeleton rows={2} />}>
-            {(b) => <SettleUpPanel house={house} balances={b} me={me} name={name} onChanged={refresh} />}
-          </Async>
-        </Card>
-      </div>
-
-      <div className="grid items-start gap-6 xl:grid-cols-5">
-        <Card
-          title={t("expensesTitle")}
-          description={t("expensesDesc")}
-          className="xl:col-span-3"
-          actions={
-            !adding && (
-              <Button size="sm" variant="subtle" onClick={() => setAdding(true)}>
-                <Plus aria-hidden className="size-3.5" /> {c("add")}
-              </Button>
-            )
-          }
-        >
-          <Async {...expenses} label={t("loadingExpenses")} fallback={<RowsSkeleton rows={4} />}>
-            {(rows) => (
-              <HouseExpenses
-                house={house}
-                rows={rows}
-                me={me}
-                name={name}
-                onChanged={refresh}
-                onAdd={() => setAdding(true)}
-              />
-            )}
-          </Async>
-        </Card>
-        <div className="flex min-w-0 flex-col gap-6 xl:col-span-2">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card title={t("balancesTitle")} description={t("balancesDesc")}>
+            <Async {...balances} label={t("loadingBalances")} fallback={<RowsSkeleton rows={house.members.length} />}>
+              {(b) => (
+                <>
+                  <BalanceBars house={house} balances={b} me={me} name={name} />
+                  <div className="mt-6 border-t border-border pt-5">
+                    <h3 className="font-medium">{t("settleTitle")}</h3>
+                    <p className="mb-2 text-sm text-muted">{t("settleDesc")}</p>
+                    <SettleUpPanel house={house} balances={b} me={me} name={name} onChanged={refresh} />
+                  </div>
+                </>
+              )}
+            </Async>
+          </Card>
+          <Card
+            title={t("expensesTitle")}
+            description={t("expensesDesc")}
+            actions={
+              !adding && (
+                <Button size="sm" variant="subtle" onClick={() => setAdding(true)}>
+                  <Plus aria-hidden className="size-3.5" /> {c("add")}
+                </Button>
+              )
+            }
+          >
+            <Async {...expenses} label={t("loadingExpenses")} fallback={<RowsSkeleton rows={4} />}>
+              {(rows) => (
+                <HouseExpenses
+                  house={house}
+                  rows={rows}
+                  me={me}
+                  name={name}
+                  onChanged={refresh}
+                  onAdd={() => setAdding(true)}
+                />
+              )}
+            </Async>
+          </Card>
+          <Card
+            id="members"
+            title={t("membersTitle")}
+            description={t("membersDesc", { n: house.members.length, house: house.name })}
+          >
+            <Members
+              house={house}
+              me={me}
+              devAuth={devAuth}
+              onChanged={() => {
+                onHouseChanged();
+                refresh();
+              }}
+            />
+          </Card>
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
           <Card title={t("paymentsTitle")} description={t("paymentsDesc")}>
             <Async {...settlements} label={t("loadingPayments")} fallback={<RowsSkeleton rows={2} />}>
               {(rows) => <PaymentHistory house={house} settlements={rows} me={me} name={name} onChanged={refresh} />}
@@ -305,27 +320,8 @@ function HouseDetail({
               )}
             </Async>
           </Card>
+          <InviteCard house={house} />
         </div>
-      </div>
-
-      <div className="grid items-start gap-6 xl:grid-cols-5">
-        <Card
-          id="members"
-          title={t("membersTitle")}
-          description={t("membersDesc", { n: house.members.length, house: house.name })}
-          className="xl:col-span-3"
-        >
-          <Members
-            house={house}
-            me={me}
-            devAuth={devAuth}
-            onChanged={() => {
-              onHouseChanged();
-              refresh();
-            }}
-          />
-        </Card>
-        <InviteCard house={house} className="xl:col-span-2" />
       </div>
     </div>
   );
@@ -371,9 +367,8 @@ function HouseStats({
   const toMove = transfers.reduce((s, t) => s + t.amount_minor, 0);
 
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <StatRow>
       <StatCard
-        icon={<Wallet />}
         label={t("yourBalance")}
         value={
           !balances ? (
@@ -399,7 +394,6 @@ function HouseStats({
         }
       />
       <StatCard
-        icon={<Receipt />}
         label={t("sharedMonth")}
         value={thisMonth ? <Money amount={fromMinor(monthTotal)} currency={house.currency} /> : loading}
         footer={
@@ -412,7 +406,6 @@ function HouseStats({
         }
       />
       <StatCard
-        icon={<ArrowLeftRight />}
         label={t("toSettle")}
         value={
           !balances ? loading : transfers.length === 0 ? t("allSettled") : t("transferCount", { n: transfers.length })
@@ -430,7 +423,7 @@ function HouseStats({
           ))
         }
       />
-    </div>
+    </StatRow>
   );
 }
 
@@ -499,16 +492,7 @@ function HouseExpenses({
             <li key={e.id} className="py-3 first:pt-0 last:pb-0">
               <div className="flex items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-3">
-                  <span
-                    aria-hidden
-                    className="relative flex size-8 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.05] text-xs font-semibold text-foreground/70 uppercase"
-                  >
-                    {e.merchant.slice(0, 1)}
-                    <span
-                      className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-[var(--card)]"
-                      style={{ background: categoryVar(e.category ?? "") }}
-                    />
-                  </span>
+                  <CategoryIcon category={e.category} />
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">
                       <span className="truncate font-medium">{e.merchant}</span>
@@ -516,7 +500,7 @@ function HouseExpenses({
                     </span>
                     <span className="block text-xs text-muted">
                       {formatDate(e.expense_date)}
-                      {e.category && ` · ${categoryLabel(e.category)}`} · {t("paidBy", { who: who(e.owner_id) })}
+                      {e.category && `, ${categoryLabel(e.category)}`}, {t("paidBy", { who: who(e.owner_id) })}
                     </span>
                   </span>
                 </span>
@@ -553,7 +537,7 @@ function HouseExpenses({
                 </span>
               </div>
               {confirm === e.id && (
-                <div className="mt-2 flex flex-wrap items-center gap-2 pl-11">
+                <div className="mt-2 flex flex-wrap items-center gap-2 pl-8">
                   <span className="text-xs text-muted">{t("deleteConfirm")}</span>
                   <Button size="sm" variant="danger" onClick={() => remove(e)} disabled={busy === e.id}>
                     {busy === e.id ? t("deleting") : t("deleteExpense")}
@@ -564,7 +548,7 @@ function HouseExpenses({
                 </div>
               )}
               {hasDetail && (
-                <details className="group mt-1.5 pl-11">
+                <details className="group mt-1.5 pl-8">
                   <summary className="w-fit cursor-pointer list-none text-xs text-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
                     <span className="group-open:hidden">
                       {e.shares.length > 0
@@ -750,7 +734,7 @@ function Members({
           aria-label={ti("devTitle")}
         >
           <div>
-            <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+            <h3 className="flex flex-wrap items-center gap-2 text-sm font-medium">
               {ti("devTitle")} <Badge tone="warning">{ti("devBadge")}</Badge>
             </h3>
             <p className="mt-0.5 text-xs text-muted">{ti("devHint")}</p>

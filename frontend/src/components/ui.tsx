@@ -15,12 +15,15 @@ import { uiMessages } from "./messages";
 
 export { errorMessage } from "@/lib/errors";
 
+/** The one page title style. */
+export const pageTitleClass = "text-2xl leading-tight font-medium tracking-tight sm:text-[28px]";
+
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+    <header className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-4 sm:mb-8">
       <div className="min-w-0">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-tight sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1.5 max-w-2xl text-sm text-muted">{subtitle}</p>}
+        <h1 className={pageTitleClass}>{title}</h1>
+        {subtitle && <p className="mt-1 max-w-[65ch] text-[15px] text-pretty text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -43,11 +46,11 @@ export function Card({
   id?: string;
 }) {
   return (
-    <section id={id} className={`min-w-0 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6 ${className}`}>
+    <section id={id} className={`min-w-0 rounded-xl border border-border bg-card p-4 sm:p-5 ${className}`}>
       {(title || actions) && (
-        <div className="mb-5 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
           <div className="min-w-0">
-            {title && <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>}
+            {title && <h2 className="text-base font-medium">{title}</h2>}
             {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
           </div>
           {actions}
@@ -60,15 +63,21 @@ export function Card({
 
 /** A link styled as a quiet card action ("See all"). */
 export const cardLinkClass =
-  "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-sm font-medium text-accent hover:bg-accent/10";
+  "inline-flex items-center gap-1 rounded-md text-sm font-medium text-accent underline-offset-4 hover:underline";
 
 type Variant = "primary" | "ghost" | "danger" | "subtle";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-accent-foreground shadow-card hover:brightness-110 active:brightness-95",
-  ghost: "border border-border bg-card shadow-card hover:border-border-strong hover:bg-card-hover",
+  primary: "bg-accent text-accent-foreground hover:brightness-115",
+  ghost: "border border-border-strong bg-card hover:bg-card-hover",
   danger: "border border-danger/40 text-danger hover:bg-danger/10",
   subtle: "text-accent hover:bg-accent/10",
 };
+
+/** The same look for links that act as buttons. */
+export function buttonClass(variant: Variant = "primary", size: "sm" | "md" = "md"): string {
+  const sizing = size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-3.5 text-sm";
+  return `inline-flex items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap transition-[background-color,border-color,filter,scale] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 ${sizing} ${VARIANTS[variant]}`;
+}
 
 export function Button({
   className = "",
@@ -76,18 +85,11 @@ export function Button({
   size = "md",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: "sm" | "md" }) {
-  const sizing = size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-sm";
-  return (
-    <button
-      type="button"
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50 ${sizing} ${VARIANTS[variant]} ${className}`}
-      {...props}
-    />
-  );
+  return <button type="button" className={`${buttonClass(variant, size)} ${className}`} {...props} />;
 }
 
 const CONTROL =
-  "h-9 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-sm outline-none transition hover:border-border-strong focus:border-accent focus:ring-2 focus:ring-accent/30 aria-[invalid=true]:border-danger";
+  "h-9 w-full min-w-0 rounded-lg border border-border-strong bg-card px-3 text-sm outline-none transition-[border-color,box-shadow] hover:border-muted/60 focus:border-accent focus:ring-3 focus:ring-accent/20 aria-[invalid=true]:border-danger";
 
 export function Field({
   label,
@@ -96,8 +98,8 @@ export function Field({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
   return (
-    <label className={`flex min-w-0 flex-col gap-1 text-sm ${className}`}>
-      <span className="text-muted">{label}</span>
+    <label className={`flex min-w-0 flex-col gap-1.5 text-sm ${className}`}>
+      <span className="font-medium">{label}</span>
       <input className={CONTROL} {...props} />
       {hint && <span className="text-xs text-muted">{hint}</span>}
     </label>
@@ -111,8 +113,8 @@ export function SelectField({
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement> & { label: string }) {
   return (
-    <label className={`flex min-w-0 flex-col gap-1 text-sm ${className}`}>
-      <span className="text-muted">{label}</span>
+    <label className={`flex min-w-0 flex-col gap-1.5 text-sm ${className}`}>
+      <span className="font-medium">{label}</span>
       <select className={`${CONTROL} px-2`} {...props}>
         {children}
       </select>
@@ -126,8 +128,8 @@ export function TextArea({
   ...props
 }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string }) {
   return (
-    <label className={`flex min-w-0 flex-col gap-1 text-sm ${className}`}>
-      <span className="text-muted">{label}</span>
+    <label className={`flex min-w-0 flex-col gap-1.5 text-sm ${className}`}>
+      <span className="font-medium">{label}</span>
       <textarea className={`${CONTROL} h-auto min-h-16 py-2`} {...props} />
     </label>
   );
@@ -167,7 +169,7 @@ export function Alert({
     >
       <span
         aria-hidden
-        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-current text-xs font-bold"
+        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-current text-xs font-medium"
       >
         {t.icon}
       </span>
@@ -217,14 +219,14 @@ export function Money({
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "accent" | "warning" | "danger" | "positive" }) {
   const styles = {
-    neutral: "border-border text-muted",
-    accent: "border-accent/30 bg-accent/10 text-accent",
-    warning: "border-[var(--status-warning)]/60 bg-[var(--status-warning)]/10 text-warning",
-    danger: "border-danger/30 bg-danger/10 text-danger",
-    positive: "border-positive/30 bg-positive/10 text-positive",
+    neutral: "bg-foreground/[0.06] text-muted",
+    accent: "bg-accent/10 text-accent",
+    warning: "bg-[var(--status-warning)]/15 text-warning",
+    danger: "bg-danger/10 text-danger",
+    positive: "bg-positive/10 text-positive",
   }[tone];
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${styles}`}>
+    <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs whitespace-nowrap ${styles}`}>
       {children}
     </span>
   );
@@ -244,7 +246,7 @@ export function Skeleton({ className = "h-4 w-full" }: { className?: string }) {
   return <span aria-hidden className={`skeleton block rounded-md ${className}`} />;
 }
 
-/** Pill-shaped single choice, for view switches ("Month / Year", "Bar / Line"). */
+/** Single choice between a few views, for view switches ("Month / Year", "Bar / Line"). */
 export function Segmented<T extends string>({
   value,
   options,
@@ -257,7 +259,7 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg bg-foreground/[0.05] p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-lg bg-foreground/[0.06] p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -265,7 +267,7 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`h-7 rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition ${value === o.value ? "bg-card text-foreground shadow-card" : "text-muted hover:text-foreground"}`}
+          className={`h-7 shrink-0 rounded-md px-2.5 text-[13px] whitespace-nowrap transition-colors ${value === o.value ? "bg-card font-medium text-foreground shadow-card" : "text-muted hover:text-foreground"}`}
         >
           {o.label}
         </button>
@@ -285,16 +287,13 @@ export function Loading({ label }: { label?: string }) {
 
 export function Empty({ children, action, icon }: { children: ReactNode; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted">
+    <div className="flex flex-col items-start gap-2 py-2 text-sm text-muted">
       {icon && (
-        <span
-          aria-hidden
-          className="flex size-10 items-center justify-center rounded-full bg-foreground/[0.05] text-foreground/60 [&>svg]:size-5"
-        >
+        <span aria-hidden className="text-muted/70 [&>svg]:size-5 [&>svg]:stroke-[1.5]">
           {icon}
         </span>
       )}
-      <p className="max-w-sm">{children}</p>
+      <p className="max-w-[48ch] text-pretty">{children}</p>
       {action}
     </div>
   );
@@ -348,20 +347,30 @@ export function Async<T>({
   );
 }
 
-/** A labelled number tile. Big values use proportional figures. */
+/** A labelled number. Rows of these share one hairline box, see StatRow. */
 export function Stat({ label, value, detail }: { label: string; value: ReactNode; detail?: ReactNode }) {
   return (
     <div className="min-w-0">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight">{value}</p>
+      <p className="mt-1 text-2xl font-medium tracking-tight">{value}</p>
       {detail && <div className="mt-1 text-sm text-muted">{detail}</div>}
     </div>
   );
 }
 
-/** A KPI card: icon, label, value, and an optional footer (delta, link or sparkline). */
+/** Key figures side by side, split by hairlines instead of separate cards. */
+export function StatRow({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={`grid divide-y divide-border overflow-hidden rounded-xl border border-border sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-y-0 ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** One figure inside a StatRow: label, value, and an optional footer (delta or link). */
 export function StatCard({
-  icon,
   label,
   value,
   footer,
@@ -374,20 +383,10 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <div className={`flex min-w-0 flex-col rounded-2xl border border-border bg-card p-5 shadow-card ${className}`}>
-      <div className="flex items-center gap-2 text-sm text-muted">
-        {icon && (
-          <span
-            aria-hidden
-            className="flex size-7 items-center justify-center rounded-lg bg-foreground/[0.05] text-foreground/70 [&>svg]:size-4"
-          >
-            {icon}
-          </span>
-        )}
-        {label}
-      </div>
-      <div className="mt-3 truncate text-2xl font-semibold tracking-tight">{value}</div>
-      {footer && <div className="mt-auto pt-2 text-sm text-muted">{footer}</div>}
+    <div className={`flex min-w-0 flex-col px-4 py-4 sm:px-5 ${className}`}>
+      <p className="text-sm text-muted">{label}</p>
+      <p className="mt-1 truncate text-2xl font-medium tracking-tight tabular-nums">{value}</p>
+      {footer && <div className="mt-1 text-sm text-muted">{footer}</div>}
     </div>
   );
 }

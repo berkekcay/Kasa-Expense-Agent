@@ -15,7 +15,7 @@ import { useT } from "@/lib/i18n";
 import { useSession, useUserId } from "@/lib/user";
 import { useAutoMailCheck } from "@/features/inbox/useAutoMailCheck";
 import { Footer } from "./Footer";
-import { Logo } from "./Logo";
+import { Brand } from "./Logo";
 import { LanguageSwitch, Nav } from "./Nav";
 import { Loading } from "./ui";
 import { frameMessages } from "./messages";
@@ -25,7 +25,7 @@ const INFO_PAGES = ["/about", "/help", "/privacy", "/terms", "/cookies"];
 
 const under = (pathname: string, roots: string[]) => roots.some((r) => pathname === r || pathname.startsWith(`${r}/`));
 
-const WIDTH = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10 min-[1800px]:max-w-[1600px]";
+const WIDTH = "mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10 min-[1800px]:max-w-[1560px]";
 
 export function AppFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -48,6 +48,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
   }, [needsLogin, pathname, router]);
 
   const showNav = !bare && !blocked;
+  const fullHeight = showNav && pathname === "/chat"; // the chat scrolls inside the sheet
   const userId = useUserId();
   useAutoMailCheck(showNav && (session || auth.mode !== "accounts") ? userId : null);
 
@@ -56,15 +57,19 @@ export function AppFrame({ children }: { children: ReactNode }) {
   return (
     <>
       {showNav && <Nav />}
-      <div className={`flex min-h-dvh flex-col ${showNav ? "lg:pl-64" : ""}`}>
-        {infoPage && <InfoBar />}
-        <main
-          id="main"
-          className={authPage ? "flex w-full flex-1 flex-col" : `${WIDTH} flex-1 py-6 sm:py-8`}
+      {/* App pages sit on one white sheet laid on the tinted desk that holds the sidebar. */}
+      <div className={showNav ? "lg:py-2 lg:pr-2 lg:pl-60" : ""}>
+        <div
+          className={`flex flex-col ${authPage ? "" : "bg-background"} ${showNav ? "lg:rounded-xl lg:border lg:border-border" : ""} ${
+            fullHeight ? "h-[calc(100dvh-3.5rem)] min-h-0 overflow-hidden lg:h-[calc(100dvh-1rem)]" : showNav ? "min-h-dvh lg:min-h-[calc(100dvh-1rem)]" : "min-h-dvh"
+          }`}
         >
-          {blocked ? <FrameLoading /> : children}
-        </main>
-        <Footer className={WIDTH} />
+          {infoPage && <InfoBar />}
+          <main id="main" className={authPage || fullHeight ? "flex min-h-0 w-full flex-1 flex-col" : `${WIDTH} flex-1 py-6 sm:py-8`}>
+            {blocked ? <FrameLoading /> : children}
+          </main>
+          {!showNav && <Footer className={WIDTH} />}
+        </div>
       </div>
     </>
   );
@@ -87,17 +92,16 @@ function InfoBar() {
   const auth = useAuthMode();
   const signIn = !session && auth.mode === "accounts";
   return (
-    <header className="border-b border-border bg-sidebar/90 backdrop-blur">
+    <header className="border-b border-border bg-background">
       <div className={`${WIDTH} flex h-14 items-center justify-between gap-3`}>
-        <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-          <Logo className="size-8" />
-          <span className="text-[17px]">Kasa</span>
+        <Link href="/">
+          <Brand />
         </Link>
         <div className="flex items-center gap-2">
           <LanguageSwitch />
           <Link
             href={signIn ? "/login" : "/"}
-            className="inline-flex h-8 items-center rounded-lg bg-accent px-3 text-sm font-medium text-accent-foreground shadow-card hover:brightness-110"
+            className="inline-flex h-8 items-center rounded-lg bg-accent px-3 text-sm font-medium text-accent-foreground hover:brightness-110"
           >
             {signIn ? t("signIn") : t("openKasa")}
           </Link>

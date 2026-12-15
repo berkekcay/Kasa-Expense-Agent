@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, PiggyBank, Receipt, Trash2, Wallet } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { api, type Budget, type BudgetStatus } from "@/lib/api";
 import { CATEGORIES } from "@/lib/categories";
@@ -23,12 +23,14 @@ import {
   SelectField,
   Skeleton,
   StatCard,
+  StatRow,
   errorMessage,
 } from "@/components/ui";
-import { BudgetChart, budgetName } from "./BudgetChart";
 import { messages } from "./messages";
 
 const OVERALL = "__overall__";
+
+const budgetName = (s: BudgetStatus) => (s.budget.category ? categoryLabel(s.budget.category) : translate(messages, "overall"));
 
 export function BudgetsView() {
   const hydrated = useHydrated();
@@ -79,20 +81,17 @@ export function BudgetsView() {
         }
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <Async {...status} label={t("loading")} fallback={<BudgetsSkeleton />}>
             {(rows) =>
               rows.length === 0 ? (
                 <Card>
-                  <Empty icon={<PiggyBank />}>{t("empty")}</Empty>
+                  <Empty>{t("empty")}</Empty>
                 </Card>
               ) : (
                 <div className="flex flex-col gap-6">
                   <Summary rows={rows} />
-                  <Card title={t("chartTitle")} description={t("chartDesc")}>
-                    <BudgetChart rows={rows} />
-                  </Card>
                   <Card title={t("listTitle")} description={shownMonth ? formatMonth(shownMonth) : undefined}>
                     <ul className="flex flex-col divide-y divide-border">
                       {rows.map((s) => {
@@ -167,13 +166,8 @@ export function BudgetsView() {
 function BudgetsSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Skeleton className="h-28 rounded-2xl" />
-        <Skeleton className="h-28 rounded-2xl" />
-        <Skeleton className="h-28 rounded-2xl" />
-      </div>
-      <Skeleton className="h-56 rounded-2xl" />
-      <Skeleton className="h-72 rounded-2xl" />
+      <Skeleton className="h-28 rounded-xl" />
+      <Skeleton className="h-72 rounded-xl" />
     </div>
   );
 }
@@ -217,23 +211,21 @@ function Summary({ rows }: { rows: BudgetStatus[] }) {
   const over = t.remainingMinor < 0;
   const needLook = rows.filter((r) => r.level !== "ok").length;
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-      <StatCard icon={<PiggyBank />} label={tr("budgeted")} value={<Money amount={t.limit} currency={t.currency} />} footer={t.scope} />
+    <StatRow>
+      <StatCard label={tr("budgeted")} value={<Money amount={t.limit} currency={t.currency} />} footer={t.scope} />
       <StatCard
-        icon={<Receipt />}
         label={tr("spent")}
         value={<Money amount={t.spent} currency={t.currency} />}
         footer={tr("pctOfLimit", { pct: t.pct })}
       />
       <StatCard
-        icon={<Wallet />}
         label={over ? tr("overBy") : tr("left")}
         value={
           <Money amount={t.remaining.replace(/^-/, "")} currency={t.currency} className={over ? "text-danger" : undefined} />
         }
         footer={needLook === 0 ? tr("allOnTrack") : tr("needLook", { n: needLook })}
       />
-    </div>
+    </StatRow>
   );
 }
 
@@ -288,7 +280,7 @@ function BudgetForm({
       id="budget-form"
       title={name ? t("editTitle", { name }) : t("addTitle")}
       description={editing ? t("editDesc") : t("addDesc")}
-      className="lg:sticky lg:top-6"
+      className="xl:sticky xl:top-8"
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <SelectField label={t("category")} value={category} onChange={(e) => setCategory(e.target.value)} disabled={Boolean(editing)}>

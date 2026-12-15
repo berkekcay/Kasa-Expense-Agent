@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowRight, Check, Copy, FileSpreadsheet, FileText, FileUp, Inbox, Rows3, SkipForward, Upload, X } from "lucide-react";
+import { ArrowRight, Check, Copy, FileSpreadsheet, FileText, FileUp, Inbox, SkipForward, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { api, type ImportResult } from "@/lib/api";
 import { useElapsed } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
-import { Alert, Button, Card, PageHeader, Spinner, StatCard, errorMessage } from "@/components/ui";
+import { Alert, Button, Card, PageHeader, Spinner, StatCard, errorMessage, buttonClass } from "@/components/ui";
 import { Dropzone, SlowProgress, fileSize } from "@/features/receipts/Dropzone";
 import { messages } from "./messages";
 
@@ -28,7 +28,7 @@ export function ImportHeader() {
       actions={
         <Link
           href="/inbox"
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium shadow-card hover:bg-card-hover"
+          className={buttonClass("ghost")}
         >
           <Inbox aria-hidden className="size-4" /> {t("openInbox")}
         </Link>
@@ -102,13 +102,11 @@ export function ImportView() {
             >
               {file && (
                 <div className="flex w-full items-center gap-3 rounded-xl bg-foreground/[0.03] p-3 text-left text-sm">
-                  <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                    <FileIcon className="size-5" />
-                  </span>
+                  <FileIcon aria-hidden className="size-6 shrink-0 text-accent" strokeWidth={1.5} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{file.name}</span>
                     <span className="text-xs text-muted">
-                      {fileSize(file.size)} · {isPdf ? t("pdfNote") : t("csvNote")}
+                      {fileSize(file.size)}, {isPdf ? t("pdfNote") : t("csvNote")}
                     </span>
                   </span>
                   <button
@@ -169,7 +167,7 @@ export function ImportView() {
                 )}
                 <span
                   aria-hidden
-                  className={`relative flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                  className={`relative flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium ${
                     done
                       ? "bg-accent text-accent-foreground"
                       : current
@@ -210,11 +208,11 @@ function ImportSummary({ name, data }: { name: string; data: ImportResult }) {
   return (
     <Card title={t("resultTitle")} description={name}>
       <div className="flex flex-col gap-5">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <StatCard icon={<Rows3 />} label={t("linesRead")} value={data.lines} />
-          <StatCard icon={<Inbox />} label={t("newInInbox")} value={data.created} />
-          <StatCard icon={<Copy />} label={t("duplicates")} value={data.duplicates} />
-          <StatCard icon={<SkipForward />} label={t("skipped")} value={data.skipped} />
+        <div className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-xl border border-border xl:grid-cols-4 xl:divide-y-0">
+          <StatCard label={t("linesRead")} value={data.lines} />
+          <StatCard label={t("newInInbox")} value={data.created} />
+          <StatCard label={t("duplicates")} value={data.duplicates} />
+          <StatCard label={t("skipped")} value={data.skipped} />
         </div>
         {data.created > 0 ? (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/30 bg-accent-soft px-4 py-3 text-sm">
@@ -222,11 +220,11 @@ function ImportSummary({ name, data }: { name: string; data: ImportResult }) {
               <Inbox className="size-4" />
             </span>
             <p className="min-w-0 flex-1">
-              <strong className="font-semibold">{data.created}</strong> {t("waiting", { n: data.created })}
+              <strong className="font-medium">{data.created}</strong> {t("waiting", { n: data.created })}
             </p>
             <Link
               href="/inbox"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3 text-sm font-medium text-accent-foreground shadow-card hover:brightness-110"
+              className={buttonClass("primary")}
             >
               {t("openTheInbox")} <ArrowRight aria-hidden className="size-4" />
             </Link>

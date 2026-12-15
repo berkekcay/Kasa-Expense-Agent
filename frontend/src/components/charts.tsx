@@ -9,9 +9,9 @@
 import type { EChartsCoreOption } from "echarts/core";
 import { type ReactNode, useCallback, useMemo } from "react";
 import type { BudgetStatus, DayTotal } from "@/lib/api";
-import { categoryLabel, common } from "@/lib/commonMessages";
+import { categoryLabel } from "@/lib/commonMessages";
 import { formatAxis, formatMoney, formatMonth, fromMinor } from "@/lib/format";
-import { translate, useT } from "@/lib/i18n";
+import { getLocale, translate, useT } from "@/lib/i18n";
 import { EChart } from "./chart/EChart";
 import { type ChartTokens, axisBase, tooltipBase } from "./chart/tokens";
 import { chartMessages } from "./messages";
@@ -67,84 +67,6 @@ export function Swatch({ color }: { color: string }) {
   return <span aria-hidden className="inline-block size-2.5 shrink-0 rounded-[3px]" style={{ background: color }} />;
 }
 
-// --- Category donut ------------------------------------------------------------------------
-
-/** Spending by category as a donut with the total in the middle and a legend list beside it. */
-export function CategoryDonut({
-  rows,
-  total,
-  currency,
-}: {
-  rows: ({ category: string } & Amount)[];
-  total: string;
-  currency: string;
-}) {
-  const groups = useMemo(() => groupCategories(rows), [rows]);
-  const sum = groups.reduce((s, g) => s + g.total_minor, 0) || 1;
-  const option = useCallback(
-    (t: ChartTokens): EChartsCoreOption => ({
-      tooltip: {
-        ...tooltipBase(t),
-        trigger: "item",
-        formatter: (p: { dataIndex: number; percent: number }) => {
-          const g = groups[p.dataIndex];
-          const detail =
-            g.parts.length > 1
-              ? `<div style="margin-top:4px;color:${t.muted}">${g.parts.map((x) => `${esc(categoryLabel(x.category))} ${formatMoney(x.total, currency)}`).join("<br/>")}</div>`
-              : "";
-          return `<b>${formatMoney(g.total, currency)}</b> · ${Math.round(p.percent)}%<div style="color:${t.muted}">${esc(categoryLabel(g.category))}</div>${detail}`;
-        },
-      },
-      series: [
-        {
-          type: "pie",
-          radius: ["62%", "88%"],
-          padAngle: 1.5,
-          itemStyle: { borderRadius: 4, borderColor: t.card, borderWidth: 2 },
-          label: { show: false },
-          emphasis: { scale: true, scaleSize: 4 },
-          data: groups.map((g) => ({
-            name: categoryLabel(g.category),
-            value: g.total_minor / 100,
-            itemStyle: { color: categoryColor(t, g.category) },
-          })),
-        },
-      ],
-    }),
-    [groups, currency],
-  );
-  const t = useT(chartMessages);
-  const tc = useT(common);
-  return (
-    <div className="@container">
-     <div className="grid items-center gap-6 @md:grid-cols-[minmax(0,12rem)_1fr]">
-      <div className="relative mx-auto aspect-square w-full max-w-48">
-        <EChart option={option} label={t("spendingByCategory")} className="h-full" />
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-xs text-muted">{tc("total")}</span>
-          <span className="text-lg font-semibold tracking-tight">
-            <Money amount={total} currency={currency} />
-          </span>
-        </div>
-      </div>
-      <ul className="flex flex-col gap-2.5 text-sm" aria-label={t("spendingByCategory")}>
-        {groups.map((g) => (
-          <li key={g.category} className="flex items-center gap-3">
-            <Swatch color={categoryVar(g.category)} />
-            <span className="min-w-0 flex-1 truncate" title={g.parts.map((p) => categoryLabel(p.category)).join(", ")}>
-              {categoryLabel(g.category)}
-              {g.parts.length > 1 && <span className="text-muted"> ({g.parts.length})</span>}
-            </span>
-            <span className="w-10 text-right text-xs text-muted tabular-nums">{Math.round((g.total_minor * 100) / sum)}%</span>
-            <Money amount={g.total} currency={currency} className="w-24 text-right font-medium tabular-nums" />
-          </li>
-        ))}
-      </ul>
-     </div>
-    </div>
-  );
-}
-
 // --- This month vs last month -----------------------------------------------------------------
 
 /** Running totals in minor units (exact integers). */
@@ -179,7 +101,7 @@ export function PaceChart({
       const prev = cumulative(previous);
       const money = (minor: number) => formatMoney(fromMinor(minor), currency);
       return {
-        grid: { left: 8, right: 84, top: 16, bottom: 8, containLabel: true }, // room for the end label
+        grid: { left: 0, right: uptoDay > days - 5 ? 84 : 8, top: 16, bottom: 8, containLabel: true }, // room for the end label
         tooltip: {
           ...tooltipBase(t),
           trigger: "axis",
@@ -210,7 +132,7 @@ export function PaceChart({
             type: "line",
             data: prev.map((v) => v / 100),
             symbol: "none",
-            lineStyle: { width: 2, color: t.other },
+            lineStyle: { width: 1.5, color: t.other, type: [4, 4] },
             itemStyle: { color: t.other },
             z: 1,
           },
@@ -221,8 +143,8 @@ export function PaceChart({
             symbol: "circle",
             symbolSize: 8,
             showSymbol: false,
-            lineStyle: { width: 2, color: t.series[0] },
-            itemStyle: { color: t.series[0], borderColor: t.card, borderWidth: 2 },
+            lineStyle: { width: 2, color: t.main },
+            itemStyle: { color: t.main, borderColor: t.card, borderWidth: 2 },
             areaStyle: { color: t.soft },
             endLabel: {
               show: cur.length > 0,
@@ -244,13 +166,13 @@ export function PaceChart({
     <div>
       <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-hidden>
         <li className="flex items-center gap-1.5">
-          <span className="h-0.5 w-3 rounded bg-[var(--series-1)]" /> {monthLabel}
+          <span className="h-0.5 w-3 rounded bg-[var(--chart-main)]" /> {monthLabel}
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="h-0.5 w-3 rounded bg-[var(--series-other)]" /> {previousLabel}
+          <span className="w-3 border-t-2 border-dashed border-[var(--series-other)]" /> {previousLabel}
         </li>
       </ul>
-      <EChart option={option} label={t("paceLabel", { month: monthLabel, previous: previousLabel })} className="h-64" />
+      <EChart option={option} label={t("paceLabel", { month: monthLabel, previous: previousLabel })} className="h-64 sm:h-72" />
     </div>
   );
 }
@@ -294,7 +216,7 @@ export function TrendBars({
           data: points.map((p) => ({
             value: p.total_minor / 100,
             itemStyle: {
-              color: p.month.slice(0, 7) === selected ? t.series[0] : t.track,
+              color: p.month.slice(0, 7) === selected ? t.main : t.track,
               borderRadius: [4, 4, 0, 0],
             },
           })),
@@ -371,7 +293,11 @@ export function SpendCalendar({ daily, currency }: { daily: DayTotal[]; currency
           {
             type: "heatmap",
             coordinateSystem: "calendar",
-            data: daily.map((d) => [d.day, d.total_minor ? d.total_minor / 100 : 0]),
+            data: daily.map((d) => ({
+              value: [d.day, d.total_minor / 100],
+              // The darkest cells need the light ink.
+              label: { color: d.total_minor / 100 > max * 0.45 ? t.card : t.muted },
+            })),
             itemStyle: { borderRadius: 6 },
             label: {
               show: true,
@@ -418,7 +344,7 @@ export function RankBars({
           </div>
           <span aria-hidden className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--series-1-track)]">
             <span
-              className="block h-full rounded-full bg-[var(--series-1)]"
+              className="block h-full rounded-full bg-[var(--chart-main)]"
               style={{ width: `${(r.total_minor / max) * 100}%`, minWidth: 4 }}
             />
           </span>
@@ -472,9 +398,9 @@ export function CategoryChange({
           ...axisBase(t),
           axisLabel: { show: false },
           splitLine: { show: false },
-          // Symmetric with 60% headroom so the value labels never reach the category names.
-          min: -limit * 1.6,
-          max: limit * 1.6,
+          // Symmetric with as much headroom again so the value labels never reach the category names.
+          min: -limit * 2,
+          max: limit * 2,
         },
         yAxis: {
           type: "category",
@@ -529,38 +455,12 @@ export function CategoryChange({
   );
 }
 
-// --- Sparkline ------------------------------------------------------------------------------
-
-/** A tiny line for stat cards, no axes. */
-export function Sparkline({ values, label }: { values: number[]; label: string }) {
-  const option = useCallback(
-    (t: ChartTokens): EChartsCoreOption => ({
-      grid: { left: 0, right: 0, top: 2, bottom: 2 },
-      xAxis: { type: "category", show: false, boundaryGap: false, data: values.map((_, i) => i) },
-      yAxis: { type: "value", show: false, min: 0 },
-      series: [
-        {
-          type: "line",
-          data: values,
-          symbol: "none",
-          lineStyle: { width: 2, color: t.series[0] },
-          areaStyle: { color: t.soft },
-          silent: true,
-        },
-      ],
-      animation: false,
-    }),
-    [values],
-  );
-  return <EChart option={option} label={label} className="h-10" />;
-}
-
 // --- Budget meter (HTML) ----------------------------------------------------------------------
 
 const LEVEL = {
-  ok: { fill: "var(--series-1)", label: "onTrack", icon: "✓", text: "text-muted" },
-  warning: { fill: "var(--status-warning)", label: "closeToLimit", icon: "!", text: "text-warning" },
-  exceeded: { fill: "var(--status-critical)", label: "overLimit", icon: "×", text: "text-danger" },
+  ok: { fill: "var(--chart-main)", label: "onTrack", text: "text-muted" },
+  warning: { fill: "var(--status-warning)", label: "closeToLimit", text: "text-warning" },
+  exceeded: { fill: "var(--status-critical)", label: "overLimit", text: "text-danger" },
 } as const;
 
 /** One budget: a meter whose fill carries the state, plus an icon and a label. */
@@ -587,7 +487,7 @@ export function BudgetMeter({ status, actions }: { status: BudgetStatus; actions
         aria-valuemax={100}
         aria-valuenow={Math.min(status.pct_used, 100)}
         aria-valuetext={t("usedText", { pct: status.pct_used, level: levelLabel })}
-        className="relative h-2 overflow-hidden rounded-full bg-[var(--series-1-track)]"
+        className="relative h-1.5 overflow-hidden rounded-full bg-[var(--series-1-track)]"
       >
         <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${width}%`, background: level.fill }} />
         <span
@@ -597,16 +497,10 @@ export function BudgetMeter({ status, actions }: { status: BudgetStatus; actions
           style={{ left: `${b.alert_threshold_pct}%` }}
         />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className={`inline-flex items-center gap-1.5 font-medium ${level.text}`}>
-          <span
-            aria-hidden
-            className="flex size-4 items-center justify-center rounded-full text-[10px] font-bold text-white"
-            style={{ background: level.fill === "var(--series-1)" ? "var(--status-good)" : level.fill }}
-          >
-            {level.icon}
-          </span>
-          {levelLabel} · {status.pct_used}%
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+        <span className={`tabular-nums ${level.text}`}>
+          {t("pctUsed", { pct: status.pct_used })}
+          {status.level !== "ok" && <span className="font-medium">, {levelLabel.toLocaleLowerCase(getLocale())}</span>}
         </span>
         <span className="ml-auto text-muted">
           {status.remaining_minor >= 0 ? (

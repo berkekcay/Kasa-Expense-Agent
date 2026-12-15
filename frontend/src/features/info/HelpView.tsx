@@ -459,10 +459,10 @@ export function HelpView() {
       <PageHeader title={c.title} subtitle={c.subtitle} />
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <section aria-labelledby="faq-title" className="lg:col-span-2">
-          <h2 id="faq-title" className="mb-3 text-lg font-semibold tracking-tight">
+          <h2 id="faq-title" className="mb-3 text-lg font-medium tracking-tight">
             {c.faqTitle}
           </h2>
-          <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {c.faq.map((f) => (
               <details key={f.id} id={f.id} className="group scroll-mt-24">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-medium transition hover:bg-card-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
@@ -479,9 +479,7 @@ export function HelpView() {
         </section>
         <Card title={c.contactTitle} className="lg:sticky lg:top-8">
           <div className="flex gap-3">
-            <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-              <LifeBuoy className="size-[18px]" />
-            </span>
+            <LifeBuoy aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" strokeWidth={1.6} />
             <p className="text-sm text-muted">{c.contactText}</p>
           </div>
           <p className="mt-3 text-xs text-muted">{c.contactNote}</p>

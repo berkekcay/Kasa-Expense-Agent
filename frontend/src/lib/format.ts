@@ -71,6 +71,13 @@ export function formatDate(iso: string | null | undefined): string {
   return d ? `${d.getUTCDate()} ${monthNames()[d.getUTCMonth()]} ${d.getUTCFullYear()}` : iso;
 }
 
+/** "2026-10-01" or "2026-10" -> "October 2026". */
+export function formatLongMonth(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = parseDay(iso.length === 7 ? `${iso}-01` : iso);
+  return d ? `${longMonthNames()[d.getUTCMonth()]} ${d.getUTCFullYear()}` : iso;
+}
+
 /** "2026-10-01" or "2026-10" -> "Oct 2026". */
 export function formatMonth(iso: string | null | undefined): string {
   if (!iso) return "";

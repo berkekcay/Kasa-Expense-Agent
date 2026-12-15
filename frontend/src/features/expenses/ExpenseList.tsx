@@ -4,7 +4,7 @@ import { ChevronRight, Receipt } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Expense } from "@/lib/api";
 import { categoryLabel, common, sourceLabel } from "@/lib/commonMessages";
-import { formatDate, formatMoney, formatMonth } from "@/lib/format";
+import { formatDate, formatLongMonth, formatMoney } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { Badge, Empty, Money } from "@/components/ui";
 import { CategoryIcon } from "./CategoryIcon";
@@ -84,36 +84,38 @@ export function ExpenseList({
     const end = trailing?.(e);
     const added = extra?.(e);
     return (
-      <li key={e.id} className="py-3 first:pt-0 last:pb-0">
+      <li key={e.id} className="py-2.5">
         <div className="flex items-center gap-3">
           <CategoryIcon category={e.category} />
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="truncate font-medium">{e.merchant}</span>
+              <span className="truncate">{e.merchant}</span>
               {showHouse && e.house_id !== null && <Badge tone="accent">{tc("house")}</Badge>}
               {e.subscription_id !== null && <Badge>{t("subscription")}</Badge>}
               {showSource && e.source !== "manual" && <Badge>{sourceLabel(e.source)}</Badge>}
               {e.split_type && <Badge>{t(`split.${e.split_type}`)}</Badge>}
             </p>
-            <p className="mt-0.5 text-xs text-muted">
+            <p className="text-[13px] text-muted sm:hidden">
               {formatDate(e.expense_date)}
-              {e.category && ` · ${categoryLabel(e.category)}`}
-              {e.house_id !== null && ` · ${t("paidBy", { name: name(e.owner_id) })}`}
+              {e.category && `, ${categoryLabel(e.category)}`}
             </p>
+            {e.house_id !== null && <p className="text-[13px] text-muted">{t("paidBy", { name: name(e.owner_id) })}</p>}
           </div>
-          <div className="shrink-0 text-right">
-            <Money amount={e.total} currency={e.currency} className="font-semibold tabular-nums" />
+          <span className="w-28 shrink-0 text-sm text-muted max-sm:hidden">{e.category ? categoryLabel(e.category) : ""}</span>
+          <span className="w-24 shrink-0 text-sm text-muted tabular-nums max-sm:hidden">{formatDate(e.expense_date)}</span>
+          <div className="w-28 shrink-0 text-right">
+            <Money amount={e.total} currency={e.currency} className="font-medium tabular-nums" />
             <ConversionNote e={e} />
           </div>
           {end && <div className="-mr-1.5 flex shrink-0 items-center">{end}</div>}
         </div>
         {(below || added || hasDetail) && (
-          <div className="pl-12">
+          <div className="pl-8">
             {below && <div className="mt-2 flex flex-wrap items-center gap-2">{below}</div>}
             {added}
             {hasDetail && (
               <details className="group mt-1.5">
-                <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md text-xs text-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
+                <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md text-[13px] text-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
                   <ChevronRight aria-hidden className="size-3.5 transition group-open:rotate-90" />
                   {e.shares.length > 0
                     ? t("splitDetails")
@@ -121,7 +123,7 @@ export function ExpenseList({
                       ? t("itemCount", { n: e.items.length })
                       : t("noteSummary")}
                 </summary>
-                <div className="mt-2 flex flex-col gap-3 rounded-xl bg-foreground/[0.03] p-3">
+                <div className="mt-2 flex flex-col gap-3 rounded-lg bg-foreground/[0.03] p-3 text-sm">
                   {e.shares.length > 0 && (
                     <div>
                       <p className="mb-1 text-xs font-medium text-muted">{t("shares")}</p>
@@ -165,13 +167,13 @@ export function ExpenseList({
   };
 
   return (
-    <div className="flex flex-col gap-6 text-sm">
+    <div className="flex flex-col gap-8 text-[15px]">
       {groups.map((g) => (
         <div key={g.month || "all"}>
           {headed && (
-            <h3 className="mb-2 flex items-baseline justify-between gap-3 border-b border-border pb-2 text-sm font-semibold">
-              {formatMonth(g.month)}
-              <span className="text-xs font-normal text-muted">
+            <h3 className="flex items-baseline justify-between gap-3 border-b border-border pb-2 text-base font-medium">
+              {formatLongMonth(g.month)}
+              <span className="text-sm font-normal text-muted">
                 {t("groupCount", { n: g.rows.length })}
               </span>
             </h3>

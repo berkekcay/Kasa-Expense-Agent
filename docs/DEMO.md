@@ -15,12 +15,12 @@ Kısaca:
   veritabanının kendisinde açık. Production planındaki şemanın aynısı.
 - **Yapay zeka:** ekibin Ollama sunucuları. Sohbet `gpt-oss:20b`, fiş okuma `qwen3.8`. Laptop o
   ağda olmalı. Gemini anahtarı gerekmiyor; Gemini yedek olarak bir ayarla açılıyor.
-- **Hız:** Ollama'da bir sohbet cevabı 20 ila 70 saniye sürüyor. Kasa bu sırada hangi ajanın ne
+- **Hız:** bir sohbet cevabı birkaç model çağrısından oluşuyor, süresi modelin hızına bağlı. Kasa bu sırada hangi ajanın ne
   yaptığını adım adım gösteriyor, konuşmaya devam edin.
 - **`backend/.env` dosyasını asla ekranda açmayın.** İçinde veritabanı şifresi ve şifreleme
   anahtarları var. Demo şifresini ve seed çıktısını da ekranda göstermeyin: seed'i ekran
   paylaşımı başlamadan çalıştırın.
-- **Arayüz dili:** sunumdan önce sol menünün altındaki **EN** düğmesine basın. Bu rehberdeki
+- **Arayüz dili:** sunumdan önce sol alttaki adınıza tıklayıp açılan menüde **EN** düğmesine basın. Bu rehberdeki
   buton adları İngilizce arayüze göre.
 
 ## Kim neyi sunuyor
@@ -112,7 +112,9 @@ ortam açıkken (`.\.venv\Scripts\Activate.ps1`):
    hızlı açılıyor, JavaScript küçültülmüş ve rastgele adlı birkaç dosya oluyor, kaynak kod
    (source map) tarayıcıya gitmiyor, köşedeki Next.js geliştirici rozeti de çıkmıyor.
    `npm run build` bir Next.js güvenlik uyarısıyla durursa aynı komutu tekrar çalıştırın,
-   ikinci seferde bitiyor. Kod değişmediyse build'i tekrar almaya gerek yok.
+   ikinci seferde bitiyor. Kod değişmediyse build'i tekrar almaya gerek yok. Kod değiştiyse önce
+   eski build'i silin (`Remove-Item -Recurse -Force .next`): Next.js önbellekten eski CSS'i
+   verebiliyor ve sayfalar eski renklerle açılıyor.
 
 4. **Sağlık kontrolü.** `Invoke-RestMethod http://localhost:8000/health`: `database` mssql,
    `llm_provider` ollama, `agents_enabled` True, `auth` accounts olmalı.
@@ -132,7 +134,7 @@ ortam açıkken (`.\.venv\Scripts\Activate.ps1`):
    (demo@kasa.demo)" kaydını silip QR'ı okutun, şifreyi not edin. Sonra `demo@kasa.demo` ile
    giriş yapın ve arayüzü **EN** yapın.
 
-7. **Sekmeler.** Dashboard, Expenses, Scan receipt, House, Import statement, Inbox, Ask Kasa,
+7. **Sekmeler.** Summary, Expenses, Scan receipt, House, Import statement, Inbox, Ask Kasa,
    Reports ve mimari sayfası. SSMS'i de açık tutun (8. adımdaki ek için): bağlantı
    `(localdb)\MSSQLLocalDB`, Windows Authentication, veritabanı `kasa`.
 
@@ -356,9 +358,9 @@ bakın.
   macOS: `curl http://localhost:8000/health`. `agents_enabled` True (curl ile true),
   `llm_provider` gemini ve `auth` accounts görmelisiniz. False görüyorsanız anahtar eksik.
 - [ ] **Giriş.** Şifre ve 2FA koduyla giriş çalışıyor, menünün altında Deniz yazıyor.
-- [ ] **Dashboard.** Bir banner "3 expenses are waiting for review" diyor. Budgets kartında
-  "1 needs a look" ve aşağıdaki bütçe listesinde Entertainment sınıra yakın (%84) görünüyor.
-  House balances kartında "Moda evi, You are owed ₺17.476,66" yazıyor. Upcoming charges altında
+- [ ] **Summary.** Üstte "3 expenses are waiting for your approval" satırı var. Sağda ayın fişi
+  basılıyor. Budgets bölümünde Entertainment sınıra yakın (%84) görünüyor.
+  House balances bölümünde "Moda evi, ₺17.476,66, You are owed" yazıyor. Upcoming charges altında
   Spotify ve Netflix var.
 - [ ] **Ev.** House sayfasında borç kartında Ali ₺6.128,33 ve Ayşe ₺11.348,33 borçlu, **Settle
   up** kartında iki önerilen transfer var.
@@ -399,7 +401,7 @@ bakın.
   değiştiriyor ya da kota harcıyor). Sohbette `Merhaba` yeterli.
 - Diğer uygulamaları ve bildirimleri kapatın. "Rahatsız etmeyin" modunu açın.
 - Giriş yapın (8. adım) ve arayüzü **EN** yapın.
-- Şu sekmeleri bu sırayla açın: Dashboard, Expenses, Scan receipt, House, Import statement,
+- Şu sekmeleri bu sırayla açın: Summary, Expenses, Scan receipt, House, Import statement,
   Inbox, Ask Kasa, Reports ve GitHub'daki mimari sayfası
   (https://github.com/berkekcay/Kasa-Expense-Agent/blob/main/docs/ARCHITECTURE.md), sistem
   diyagramına kaydırılmış halde.
@@ -435,18 +437,20 @@ Veritabanı planının tamamı [DATABASE.md](DATABASE.md) dosyasında, soru geli
 
 ### Adım 2: Dashboard turu (45 saniye)
 
-**Yap:** **Dashboard** sayfasını açın.
+**Yap:** **Summary** sayfasını açın, sonra **Reports** sayfasına geçin.
 
 **Söyle (İngilizce):** "This is Deniz, a student in a shared flat in Moda. This month Deniz
-spent about 11,300 lira. That includes only Deniz's share of the rent, not the whole rent
-Deniz paid. Here are the categories, the last six months, the budgets (entertainment is
-already close to its limit), the flat's balance, and the subscriptions due next month. Three
-purchases from the bank statement are waiting for review."
+spent about 10,600 lira. That includes only Deniz's share of the rent, not the whole rent
+Deniz paid. Kasa is the Turkish word for a till, so every month ends as a receipt: one line per
+category, and each bar of the barcode is a day. Below are the budgets (entertainment is already
+close to its limit), the flat's balance, and the subscriptions due next month. Three purchases
+from the bank statement are waiting for approval. Reports has the last six months day by day."
 
-**Ekranda görünmeli:** bu ay için "Spent in" yaklaşık ₺11.338,22 (provada kontrol edin),
-**Spending pace** grafiği, **By category** halkası, **Last 6 months** çubukları, **Spending
-calendar**, bütçe göstergeleri (Entertainment %84), "Moda evi, You are owed ₺17.476,66",
-Upcoming charges altında Spotify ve Netflix, gelen kutusu banner'ı.
+**Ekranda görünmeli:** ayın toplamı (seed'in hangi gün çalıştığına göre değişir, provada kontrol
+edin) ve geçen ayın aynı günleriyle farkı, biriken harcama grafiği, sağda **ayın fişi**, bütçe
+göstergeleri (Entertainment %84), "Moda evi, ₺17.476,66, You are owed", Upcoming charges altında
+Spotify ve Netflix. **Reports** sayfasında **Last 6 months** çubukları, **Spending calendar**,
+kategori değişimi ve **Where most of it went**.
 
 **Olmazsa:** dashboard boşsa başka bir hesapla girilmiştir: çıkış yapıp `demo@kasa.demo` ile
 girin. "Checking your session" yazısında kalıyorsa ya da kırmızı bir hata varsa backend
@@ -617,7 +621,7 @@ report"); bunu gösterip "you can see which agent is working" deyin.
 
    **Yap (isteğe bağlı, 15 saniye):** grafiğin altındaki **Save report** butonuna, sonra
    **Open Reports** linkine tıklayın. "Saved reports run again on today's data without calling
-   the AI, and can be pinned to the dashboard."
+   the AI, and can be pinned to the summary."
 
 2. `Son 6 ayın harcamalarını çizgi grafik olarak göster`
    (English: `Show my spending over the last 6 months as a line chart.`)
@@ -845,6 +849,12 @@ time in one answer, or a tool fails three times, the tool is not run and the mod
 use what it has or explain the problem. A tool that crashes becomes an error message to the
 model instead of a failed answer. The idea came from an agent system Berke works on; the code
 is ours and tested.
+
+**19. What if the model makes a number up?**
+The prompt forbids it, and the code checks it. When a chat answer names an amount and no data
+tool ran in that turn, the amount must already be in the conversation. If it is not, the answer
+is discarded before it is stored and the model has to try again with the tool. We added this
+after we saw a model invent ten expenses in a test run.
 
 ## Henüz bitmeyenler ve plan
 

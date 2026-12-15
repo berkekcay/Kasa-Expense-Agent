@@ -273,6 +273,13 @@ bedelini yazıyor.
   içeriği göremiyor. Ne kazandırmıyor: kullanıcının kendi tarayıcısına karşı gizlilik, HTTPS'in
   yerine geçmek. Kanallar bellekte; sunucu yeniden başlarsa 412 ile yeniden anahtar alınıyor.
   `API_ENCRYPTION=off` ile tamamen kapanıyor.
+- **ADR-17 Sohbette kaynağı olmayan tutar yok.** "Her tutar bir araçtan gelir" kuralı prompt'ta
+  yazıyor, ama küçük bir model bazen aracı çağırmadan inandırıcı bir harcama listesi
+  uydurabiliyor. `app/agents/grounding.py` bunu kodda kontrol ediyor: bu turda hiçbir veri aracı
+  çalışmadıysa cevaptaki her para tutarı konuşmada zaten geçmiş olmalı (kullanıcı yazmıştır ya da
+  daha önce bir araç döndürmüştür). Geçmiyorsa cevap kaydedilmeden atılıyor ve modele bir şans
+  daha veriliyor; o da uydurmaysa kullanıcı tutarsız, dürüst bir cümle görüyor. Sınırı: bir araç
+  çalıştıysa cevaptaki toplamlar ayrıca denetlenmiyor.
 
 ### Güvenlik modeli
 
@@ -322,6 +329,7 @@ backend/
     integrations/           thin clients for Google OAuth, Gmail, Calendar, TCMB
     agents/
       common.py             chat_model() / vision_model() (Gemini or Ollama), GUARDRAILS
+      guard.py  grounding.py  plugins: loop guard, no made-up amounts in the chat
       runtime.py            runner registry: chat, receipt, email-parse, statement-parse
       coordinator.py        root agent, routes to the six specialists below
       receipt_agent.py  house_agent.py  report_agent.py  budget_agent.py  email_agent.py
@@ -334,14 +342,27 @@ frontend/src/
                             /subscriptions, /chat, /settings
   features/<feature>/       the views; placeholders where a track has not landed
   features/chat/chatStore.ts  the conversation, outside React, so it survives page changes
-  components/Nav.tsx        sidebar (drawer on phones), theme switch, dev user box
-  components/ui.tsx         cards, buttons, fields, stat cards, empty states
+  components/Nav.tsx        sidebar (drawer on phones) with the account menu: theme, language, sign out
+  components/Receipt.tsx    the till receipt, Kasa's signature object
+  components/ui.tsx         cards, buttons, fields, stat rows, empty states
   components/pickers.tsx    month and date pickers (same look in every browser)
   components/charts.tsx     ECharts charts; components/chart/ loads ECharts lazily
   lib/api/                  fetch client (client.ts) plus one module per feature
   lib/auth.ts, lib/user.ts  Firebase sign-in or the dev user box
-  lib/theme.ts              light, dark or system theme, applied before first paint
+  lib/theme.ts              light, dark or system theme
+  lib/boot.ts               inline script that applies theme and language before first paint
 ```
+
+### Arayüz dili
+
+Kasa kelimesi yazar kasadan geliyor, tasarım da oradan: ayın toplamı, taranan fişin sonucu ve
+giriş sayfasındaki örnek bir **kasa fişi** olarak basılıyor (`components/Receipt.tsx`). Fiş
+uygulamadaki tek süslü parça ve üstündeki her işaret veri: barkodun her çizgisi bir gün, kalın
+çizgi pahalı gün. Kağıt, yırtık kenar ve mono yazı tipi (Reddit Mono) başka yerde kullanılmıyor.
+Geri kalan her şey sade: tek mavi vurgu rengi, yeşil ve kırmızı sadece alacak, borç ve uyarı
+için, kart yerine çizgiyle ayrılan bölümler, tek yazı ailesi (Reddit Sans, ₺ işareti kendi
+çiziminde var). Yeni bir ekran yaparken renkleri `globals.css` token'larından, düğmeleri
+`buttonClass` ya da `Button` ile alın.
 
 Grafikler ECharts ile çiziliyor. Renkler `globals.css` içindeki token'lardan geliyor, açık ve
 koyu temada ayrı ayrı renk körlüğü kontrolünden geçmiş bir palet. Her kategorinin rengi her

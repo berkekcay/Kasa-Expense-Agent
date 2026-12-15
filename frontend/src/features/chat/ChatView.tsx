@@ -3,27 +3,20 @@
 import {
   ArrowRight,
   ArrowUp,
-  BarChart3,
   Check,
-  Coffee,
   FileBarChart,
   FileSpreadsheet,
-  Home,
   ImageIcon,
   Inbox,
   Loader2,
   Paperclip,
-  PiggyBank,
-  ShoppingBasket,
-  SquarePen,
   Undo2,
-  Wallet,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { type DragEvent, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
-import { Alert, Badge, Loading, Money, PageHeader } from "@/components/ui";
+import { Alert, Badge, Loading, Money, buttonClass } from "@/components/ui";
 import { type ChatCard, api } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
@@ -39,7 +32,6 @@ import {
   type Step,
   confirmImport,
   dismissError,
-  newConversation,
   saveReport,
   sendMessage,
   stopWaiting,
@@ -51,21 +43,9 @@ import { messages } from "./messages";
 
 type T = ReturnType<typeof useT<(typeof messages)["en"]>>;
 
-const EXAMPLES = [
-  { key: "ex1", icon: BarChart3 },
-  { key: "ex2", icon: Wallet },
-  { key: "ex3", icon: Home },
-  { key: "ex4", icon: ShoppingBasket },
-  { key: "ex5", icon: Coffee },
-  { key: "ex6", icon: PiggyBank },
-] as const;
+const EXAMPLES = ["ex1", "ex2", "ex3", "ex5", "ex6"] as const;
 
 const SHEET = /\.(xlsx|xlsm|csv|txt)$/i;
-
-export function ChatHeader() {
-  const t = useT(messages);
-  return <PageHeader title={t("title")} subtitle={t("subtitle")} />;
-}
 
 export function ChatView() {
   const t = useT(messages);
@@ -73,9 +53,9 @@ export function ChatView() {
   const userId = useUserId();
   if (!hydrated) {
     return (
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-card">
+      <div className="p-6">
         <Loading label={t("opening")} />
-      </section>
+      </div>
     );
   }
   return <Chat userId={userId} />;
@@ -180,10 +160,10 @@ function Chat({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
     <ConversationList userId={userId} current={chat.conversationId} busy={chat.busy} />
     <section
-      className="relative flex min-h-[calc(100dvh-14rem)] min-w-0 flex-col rounded-2xl border border-border bg-card shadow-card"
+      className="relative flex min-h-0 min-w-0 flex-1 flex-col"
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -198,24 +178,13 @@ function Chat({ userId }: { userId: string }) {
           {t("dropHere")}
         </div>
       )}
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
-        <p className="flex items-center gap-2 text-sm text-muted">
-          <span aria-hidden className={`size-2 rounded-full ${agentsOff ? "bg-[var(--status-warning)]" : "bg-[var(--status-good)]"}`} />
-          {agentsOff ? t("modelOff") : t("privacy")}
-        </p>
-        {chat.messages.length > 0 && (
-          <button
-            type="button"
-            disabled={chat.busy}
-            onClick={() => newConversation(userId)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm text-muted hover:bg-foreground/5 hover:text-foreground disabled:opacity-40"
-          >
-            <SquarePen aria-hidden className="size-4" /> {t("newConversation")}
-          </button>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col gap-5 px-4 py-5 sm:px-6" role="log" aria-live="polite" aria-relevant="additions">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div
+        className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-7 px-4 py-6 sm:px-6 sm:py-8"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+      >
         {agentsOff && (
           <Alert tone="warning" title={t("chatOff")}>
             {t("chatOffBody")}
@@ -223,29 +192,29 @@ function Chat({ userId }: { userId: string }) {
         )}
         {chat.loading && <Loading label={t("loadingChat")} />}
         {!chat.loading && chat.messages.length === 0 && (
-          <div className="m-auto flex w-full max-w-2xl flex-col items-center gap-6 py-6 text-center">
-            <Logo className="size-12" />
+          <div className="mt-auto flex w-full flex-col gap-6">
             <div>
-              <p className="text-lg font-semibold">{t("emptyTitle")}</p>
-              <p className="mt-1 text-sm text-muted">{t("emptyBody")}</p>
+              <h2 className="max-w-[18ch] text-3xl leading-tight font-medium tracking-tight sm:text-4xl">{t("emptyTitle")}</h2>
+              <p className="mt-3 max-w-[60ch] text-[15px] text-pretty text-muted">{t("emptyBody")}</p>
             </div>
-            <div className="grid w-full gap-2 sm:grid-cols-2">
-              {EXAMPLES.map((q) => {
-                const Icon = q.icon;
-                return (
+            <ul className="divide-y divide-border border-y border-border">
+              {EXAMPLES.map((key) => (
+                <li key={key}>
                   <button
-                    key={q.key}
                     type="button"
                     disabled={chat.busy || agentsOff}
-                    onClick={() => send(t(q.key))}
-                    className="flex items-center gap-3 rounded-xl border border-border px-3.5 py-3 text-left text-sm transition hover:border-border-strong hover:bg-card-hover disabled:opacity-50"
+                    onClick={() => send(t(key))}
+                    className="group flex w-full items-center justify-between gap-4 py-3 text-left text-[15px] transition-colors hover:text-accent disabled:opacity-50"
                   >
-                    <Icon aria-hidden className="size-4 shrink-0 text-muted" />
-                    {t(q.key)}
+                    {t(key)}
+                    <ArrowUp
+                      aria-hidden
+                      className="size-4 shrink-0 rotate-45 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                    />
                   </button>
-                );
-              })}
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
         {chat.messages.map((m, i) =>
@@ -259,7 +228,7 @@ function Chat({ userId }: { userId: string }) {
                 </div>
               )}
               {m.text && (
-                <div className="rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-sm whitespace-pre-wrap text-accent-foreground">
+                <div className="rounded-2xl rounded-br-md bg-foreground/[0.06] px-4 py-2.5 text-[15px] whitespace-pre-wrap">
                   <span className="sr-only">{t("you")}: </span>
                   {m.text}
                 </div>
@@ -267,14 +236,13 @@ function Chat({ userId }: { userId: string }) {
             </div>
           ) : (
             <div key={i} className="flex w-full gap-3 self-start">
-              <Logo className="mt-5 size-7 shrink-0" />
-              <div className="min-w-0 flex-1 text-sm">
-                <p className="mb-1 flex items-center gap-2 text-xs text-muted">
-                  <span className="font-medium text-foreground">{t("kasa")}</span>
+              <Logo className="mt-0.5 size-6 shrink-0" />
+              <div className="min-w-0 flex-1 text-[15px]">
+                <p className="mb-1.5 flex items-center gap-2 text-sm">
+                  <span className="font-medium">{t("kasa")}</span>
                   {agentName(t, m.agent) && m.agent !== "kasa_coordinator" && <Badge>{agentName(t, m.agent)}</Badge>}
                 </p>
-                <span className="sr-only">{t("kasa")}: </span>
-                <div className="rounded-2xl rounded-tl-md bg-foreground/[0.04] px-4 py-3">
+                <div>
                   {m.text && <Markdown text={m.text} />}
                   {m.chart && <ChartView spec={m.chart} />}
                   {m.chart && m.reportSaveable && m.id && (
@@ -296,8 +264,8 @@ function Chat({ userId }: { userId: string }) {
         )}
         {chat.busy && (
           <div className="flex gap-3">
-            <Logo className="mt-1 size-7 shrink-0" />
-            <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-foreground/[0.04] px-4 py-3 text-sm">
+            <Logo className="mt-0.5 size-6 shrink-0" />
+            <div className="min-w-0 flex-1 text-sm">
               <div className="flex flex-wrap items-center gap-3 text-muted">
                 <Loader2 aria-hidden className="size-4 animate-spin text-accent motion-reduce:animate-none" />
                 <span className="font-medium text-foreground">{t("thinking")}</span>
@@ -322,8 +290,9 @@ function Chat({ userId }: { userId: string }) {
         )}
         <div ref={bottom} />
       </div>
+      </div>
 
-      <form onSubmit={onSubmit} className="sticky bottom-0 rounded-b-2xl border-t border-border bg-card p-3 sm:p-4">
+      <form onSubmit={onSubmit} className="mx-auto w-full max-w-3xl shrink-0 px-3 pb-3 sm:px-6 sm:pb-5">
         {(attachments.length > 0 || uploading || fileError) && (
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
             {attachments.map((a, k) => (
@@ -344,7 +313,7 @@ function Chat({ userId }: { userId: string }) {
             {fileError && <span className="text-xs text-danger">{fileError}</span>}
           </div>
         )}
-        <div className="flex items-end gap-2 rounded-xl border border-border bg-background p-1.5 transition focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
+        <div className="flex items-end gap-1.5 rounded-xl border border-border-strong bg-card p-1.5 shadow-card transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/20">
           <input
             ref={picker}
             type="file"
@@ -378,7 +347,7 @@ function Chat({ userId }: { userId: string }) {
             rows={1}
             placeholder={attachments.some((a) => a.kind === "sheet") ? t("placeholderFile") : t("placeholder")}
             maxLength={4000}
-            className="max-h-42 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-2 text-sm outline-none focus-visible:outline-none"
+            className="max-h-42 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[15px] leading-6 outline-none focus-visible:outline-none"
           />
           <button
             type="submit"
@@ -389,7 +358,7 @@ function Chat({ userId }: { userId: string }) {
             <ArrowUp className="size-4" />
           </button>
         </div>
-        <p className="mt-2 px-1 text-xs text-muted">{t("hint")}</p>
+        <p className="mt-2 px-1 text-[13px] text-muted max-sm:hidden">{agentsOff ? t("modelOff") : `${t("privacy")}. ${t("hint")}`}</p>
       </form>
     </section>
     </div>
@@ -475,7 +444,7 @@ function CardView({
     if (state?.status === "undone") return <p className={`${box} text-muted`}>{t("undone")}</p>;
     return (
       <div className={`${box} flex flex-wrap items-center gap-3`}>
-        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-positive/10 text-positive">
+        <span aria-hidden className="flex size-6 shrink-0 items-center justify-center text-positive">
           <Check className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
@@ -483,7 +452,7 @@ function CardView({
           <span className="block truncate font-medium">{d.merchant}</span>
           {d.date && <span className="block text-xs text-muted">{formatDate(d.date)}</span>}
         </span>
-        <Money amount={d.total} currency={d.currency} className="font-semibold tabular-nums" />
+        <Money amount={d.total} currency={d.currency} className="font-medium tabular-nums" />
         <span className="flex w-full flex-wrap gap-2 sm:w-auto">
           {d.house ? (
             <Link href="/houses" className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-accent hover:bg-accent/10">
@@ -513,14 +482,14 @@ function CardView({
     const d = card.data;
     return (
       <div className={`${box} flex items-center gap-3`}>
-        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-positive/10 text-positive">
+        <span aria-hidden className="flex size-6 shrink-0 items-center justify-center text-positive">
           <Check className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-xs text-muted">{t("payment")}</span>
           <span className="block truncate font-medium">{t("paymentLine", { from: d.from, to: d.to })}</span>
         </span>
-        <Money amount={d.amount} currency={d.currency} className="font-semibold tabular-nums" />
+        <Money amount={d.amount} currency={d.currency} className="font-medium tabular-nums" />
       </div>
     );
   }
@@ -528,7 +497,7 @@ function CardView({
   return (
     <div className={box}>
       <div className="flex items-start gap-3">
-        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+        <span aria-hidden className="flex size-6 shrink-0 items-center justify-center text-accent">
           <FileSpreadsheet className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -539,7 +508,7 @@ function CardView({
         </div>
         <div className="text-right">
           {d.totals.map((x) => (
-            <Money key={x.currency} amount={x.total} currency={x.currency} className="block font-semibold tabular-nums" />
+            <Money key={x.currency} amount={x.total} currency={x.currency} className="block font-medium tabular-nums" />
           ))}
         </div>
       </div>
@@ -547,7 +516,8 @@ function CardView({
         {d.sample.map((row, k) => (
           <li key={k} className="flex items-center justify-between gap-3 px-3 py-1.5">
             <span className="min-w-0 truncate">
-              <span className="text-muted">{formatDate(row.date)}</span> · {row.description}
+              <span className="mr-2 text-muted tabular-nums">{formatDate(row.date)}</span>
+              {row.description}
             </span>
             <Money amount={row.amount} currency={row.currency} className="tabular-nums" />
           </li>
@@ -570,7 +540,7 @@ function CardView({
             type="button"
             disabled={busy}
             onClick={() => onConfirm(d.draft_id)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-accent px-3 text-sm font-medium text-accent-foreground hover:brightness-110 disabled:opacity-50"
+            className={buttonClass("primary")}
           >
             {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Inbox aria-hidden className="size-4" />}
             {t("importConfirm")}
