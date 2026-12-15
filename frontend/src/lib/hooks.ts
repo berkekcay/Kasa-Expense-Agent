@@ -64,6 +64,37 @@ export function useApi<T>(load: () => Promise<T>, deps: ReadonlyArray<string | n
   };
 }
 
+/**
+ * Runs `check` every `seconds` while the page is on screen, and at once when the user comes
+ * back to it. For data other people change: ask something small, then reload if it moved.
+ * A failed check is ignored; the next one tries again.
+ */
+export function usePolling(check: () => Promise<void>, seconds: number): void {
+  const checkRef = useRef(check);
+  useEffect(() => {
+    checkRef.current = check;
+  });
+  useEffect(() => {
+    let running = false;
+    const run = () => {
+      if (document.hidden || running) return;
+      running = true;
+      checkRef
+        .current()
+        .catch(() => {})
+        .finally(() => {
+          running = false;
+        });
+    };
+    const id = window.setInterval(run, seconds * 1000);
+    document.addEventListener("visibilitychange", run);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", run);
+    };
+  }, [seconds]);
+}
+
 /** Seconds since `running` became true; 0 while idle. For honest long-wait messages. */
 export function useElapsed(running: boolean): number {
   const [elapsed, setElapsed] = useState(0);

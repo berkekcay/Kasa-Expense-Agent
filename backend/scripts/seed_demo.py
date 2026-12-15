@@ -2,6 +2,7 @@
 
     python -m scripts.seed_demo --user demo            # seed the user "demo"
     python -m scripts.seed_demo --user demo --reset    # delete that user's data, then seed again
+    python -m scripts.seed_demo --user demo --lang en  # the same data in English
     python -m scripts.seed_demo --user demo --login-only   # new passwords and 2FA keys only
 
 It writes into the database in DATABASE_URL (backend/.env or the environment) and needs no
@@ -63,6 +64,31 @@ from app.services.expenses import ExpenseInput, ItemInput, add_expense, ensure_u
 from app.services.money import format_minor
 
 HOUSE_NAME = "Moda evi"
+# `--lang en`: the same data for an English presentation. Shop names stay as they are.
+ENGLISH = {
+    "Moda evi": "Moda flat",
+    "Kira": "Rent",
+    "Doğalgaz faturası": "Gas bill",
+    "Elektrik faturası": "Electricity bill",
+    "İnternet faturası": "Internet bill",
+    "Migros ev alışverişi": "Migros house shopping",
+    "Deterjan": "Detergent",
+    "Kahve": "Coffee",
+    "Peynir": "Cheese",
+    "Geçen ayın kira payı, havale": "Last month's rent share, bank transfer",
+    "D&R kitap": "D&R books",
+    "Biletix konser": "Biletix concert",
+    "Biletix tiyatro": "Biletix theatre",
+    "Eczane Şifa": "Şifa Pharmacy",
+    "Python kursu": "Python course",
+    "ekstre_demo.csv": "statement_demo.csv",
+}
+
+
+def say(text: str, lang: str) -> str:
+    return ENGLISH.get(text, text) if lang == "en" else text
+
+
 STATEMENT_FILE = "ekstre_demo.csv"
 # Demo exchange rates (TRY per 1 unit), close to the TCMB bulletin in tests/fixtures.
 DEMO_RATES = {"USD": Decimal("49.2160"), "EUR": Decimal("55.2105"), "GBP": Decimal("65.1520")}
@@ -222,11 +248,11 @@ PERSONAL: dict[int, list[tuple[str, str, int, str]]] = {
 SUBSCRIPTIONS = [("Netflix", "229.99", 3), ("Spotify", "99.99", 12)]
 
 
-def seed_personal(db: Session, user_id: str, today: dt.date) -> tuple[int, Expense]:
+def seed_personal(db: Session, user_id: str, today: dt.date, lang: str = "tr") -> tuple[int, Expense]:
     count = 0
     for back, rows in PERSONAL.items():
         for merchant, amount, day, category in rows:
-            data = ExpenseInput(merchant, amount, month_day(today, back, day), "TRY", category)
+            data = ExpenseInput(say(merchant, lang), amount, month_day(today, back, day), "TRY", category)
             add_expense(db, user_id, data)
             count += 1
     for merchant, amount, days_ago in SUBSCRIPTIONS:
@@ -239,21 +265,21 @@ def seed_personal(db: Session, user_id: str, today: dt.date) -> tuple[int, Expen
     usd = add_expense(
         db,
         user_id,
-        ExpenseInput("Udemy", "14.99", usd_day, "USD", "education", note="Python kursu"),
+        ExpenseInput("Udemy", "14.99", usd_day, "USD", "education", note=say("Python kursu", lang)),
     ).expense
     return count + 1, usd
 
 
-def seed_house(db: Session, p: People, today: dt.date) -> House:
-    house = houses.create_house(db, p.me, HOUSE_NAME, "TRY")
+def seed_house(db: Session, p: People, today: dt.date, lang: str = "tr") -> House:
+    house = houses.create_house(db, p.me, say(HOUSE_NAME, lang), "TRY")
     houses.add_member(db, p.me, house.id, p.ali, "Ali")
     houses.add_member(db, p.me, house.id, p.ayse, "Ayşe")
 
     def bill(merchant: str, total: str, back: int, day: int, category: str, **split) -> None:
-        data = ExpenseInput(merchant, total, month_day(today, back, day), "TRY", category)
+        data = ExpenseInput(say(merchant, lang), total, month_day(today, back, day), "TRY", category)
         lines = split.pop("lines", None)  # per-item split: (description, amount, who shares it)
         if lines:
-            data.items = [ItemInput(desc, amount) for desc, amount, _ in lines]
+            data.items = [ItemInput(say(desc, lang), amount) for desc, amount, _ in lines]
             split["item_assignees"] = [who for _, _, who in lines]
         houses.add_split_expense(db, p.me, house.id, data, **split)
 
@@ -300,7 +326,7 @@ def seed_house(db: Session, p: People, today: dt.date) -> House:
         from_user=p.ali,
         to_user=p.me,
         amount="6000.00",
-        note="Geçen ayın kira payı, havale",
+        note=say("Geçen ayın kira payı, havale", lang),
     )
     return house
 
@@ -321,7 +347,9 @@ def statement_csv(today: dt.date) -> bytes:
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
-def seed(db: Session, user_id: str, *, name: str = "Deniz", today: dt.date | None = None) -> dict:
+def seed(
+    db: Session, user_id: str, *, name: str = "Deniz", today: dt.date | None = None, lang: str = "tr"
+) -> dict:
     """Create the whole demo dataset; returns what was made (see the module docstring)."""
     today = today or clock.today()
     p = people_for(user_id)
@@ -332,13 +360,13 @@ def seed(db: Session, user_id: str, *, name: str = "Deniz", today: dt.date | Non
     fallback = [today - dt.timedelta(days=k) for k in range(1, FX_FALLBACK_DAYS + 1)]
     rates = seed_fx_rates(db, [usd_day] + [d for d in fallback if d.weekday() < 5])
 
-    expense_count, usd = seed_personal(db, p.me, today)
-    house = seed_house(db, p, today)
+    expense_count, usd = seed_personal(db, p.me, today, lang)
+    house = seed_house(db, p, today, lang)
     seed_budgets(db, p.me)
     subs = subscriptions.detect_subscriptions(db, p.me, today=today)
     result = asyncio.run(
         statements.import_statement(
-            db, p.me, filename=STATEMENT_FILE, content_type="text/csv", data=statement_csv(today)
+            db, p.me, filename=say(STATEMENT_FILE, lang), content_type="text/csv", data=statement_csv(today)
         )
     )
     balances = houses.house_balances(db, p.me, house.id)
@@ -429,6 +457,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--user", default="demo", help="dev user id to seed (default: demo)")
     parser.add_argument("--name", default="Deniz", help="display name for that user (default: Deniz)")
     parser.add_argument("--reset", action="store_true", help="delete the user's demo data first")
+    parser.add_argument("--lang", choices=("tr", "en"), default="tr", help="language of the demo data")
     parser.add_argument("--today", type=dt.date.fromisoformat, help="pretend today is YYYY-MM-DD")
     parser.add_argument(
         "--login-only", action="store_true", help="only make new passwords and 2FA keys for the demo people"
@@ -474,7 +503,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             reset(db, people)
             print(f"Deleted the old demo data of {user_id!r}.")
-        summary = seed(db, user_id, name=args.name, today=args.today)
+        summary = seed(db, user_id, name=args.name, today=args.today, lang=args.lang)
     logins = []
     if can_login:
         with session_for(user_id, system=True) as db:
@@ -482,7 +511,9 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"Seeded demo data for {user_id!r} ({args.name}):")
     print(f"  personal expenses: {summary['personal_expenses']} (one in USD)")
-    print(f"  house {HOUSE_NAME!r} (id {summary['house_id']}) with {', '.join(summary['flatmates'])}")
+    print(
+        f"  house {say(HOUSE_NAME, args.lang)!r} (id {summary['house_id']}) with {', '.join(summary['flatmates'])}"
+    )
     print(f"  house bills: {summary['house_expenses']}, recorded payments: {summary['payments']}")
     print(f"  budgets: {summary['budgets']}, subscriptions: {', '.join(summary['subscriptions'])}")
     print(f"  pending inbox items: {summary['inbox_items']}")

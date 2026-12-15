@@ -5,7 +5,7 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { api, type Balances, type Expense, type House } from "@/lib/api";
 import { categoryLabel, common } from "@/lib/commonMessages";
 import { formatDate, fromMinor, todayIso } from "@/lib/format";
-import { dataChanged, useApi, useDataVersion, useHydrated } from "@/lib/hooks";
+import { dataChanged, useApi, useDataVersion, useHydrated, usePolling } from "@/lib/hooks";
 import { useT } from "@/lib/i18n";
 import { useUserId } from "@/lib/user";
 import { useToast } from "@/components/Toast";
@@ -35,6 +35,9 @@ import { SplitExpenseForm } from "./SplitExpenseForm";
 import { houseMessages } from "./messages";
 import { AvatarStack, MemberAvatar, joinNames } from "./parts";
 import { usePreferredHouse } from "./selection";
+
+/** How often an open house page looks for what the flatmates changed. */
+const LIVE_SECONDS = 4;
 
 export function HouseView() {
   const t = useT(houseMessages);
@@ -160,6 +163,17 @@ function HouseDetail({
   const health = useApi(() => api.health(), []);
   const devAuth = health.data?.auth === "dev";
   const name = (id: string) => house.members.find((m) => m.user_id === id)?.display_name ?? id;
+
+  // A flatmate's bill or payment shows up without a reload. Any of them moves the balances, so
+  // one small request tells whether the rest is worth loading again.
+  usePolling(async () => {
+    if (!balances.data) return;
+    const fresh = await api.balances(house.id);
+    if (JSON.stringify(fresh) === JSON.stringify(balances.data)) return;
+    refresh();
+    dataChanged("expenses"); // the summary page counts my share
+  }, LIVE_SECONDS);
+
   const names = [...house.members]
     .sort((a, b) => Number(b.user_id === me) - Number(a.user_id === me))
     .map((m) => (m.user_id === me ? t("youSubject") : m.display_name));
@@ -449,6 +463,8 @@ function HouseExpenses({
   const [confirm, setConfirm] = useState<number | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [all, setAll] = useState(false);
+  // Rows that were not here when the page opened are lit for a moment as they arrive.
+  const [known] = useState(() => new Set(rows.map((e) => e.id)));
   const who = (id: string) => (id === me ? t("youObject") : name(id));
 
   async function remove(e: Expense) {
@@ -489,7 +505,7 @@ function HouseExpenses({
           const share = e.shares.find((s) => s.user_id === me) ?? null;
           const hasDetail = e.shares.length > 0 || e.items.length > 0 || Boolean(e.note);
           return (
-            <li key={e.id} className="py-3 first:pt-0 last:pb-0">
+            <li key={e.id} className={`py-3 first:pt-0 last:pb-0 ${known.has(e.id) ? "" : "row-arrive"}`}>
               <div className="flex items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-3">
                   <CategoryIcon category={e.category} />
