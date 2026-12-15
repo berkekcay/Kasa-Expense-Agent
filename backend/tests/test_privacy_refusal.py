@@ -5,6 +5,7 @@ The scripted model checks prompt wiring, not a real model's instruction followin
 
 import re
 from collections.abc import AsyncGenerator
+from types import SimpleNamespace
 
 from google.adk.models import BaseLlm, LlmRequest, LlmResponse
 from google.genai import types
@@ -72,3 +73,13 @@ def test_other_persons_expenses_get_clear_refusal_without_data(client, db, monke
             assert secret not in response.text
     finally:
         runtime._runner.cache_clear()
+
+
+def test_the_refusal_is_in_the_language_of_the_turn():
+    def instruction(note: str) -> str:
+        content = types.Content(role="user", parts=[types.Part(text="?"), types.Part(text=note)])
+        return common.with_today(common.GUARDRAILS)(SimpleNamespace(user_content=content))
+
+    assert common.PRIVACY_REFUSAL["tr"] in instruction("(Kasa: reply in Turkish.)")
+    assert common.PRIVACY_REFUSAL["en"] in instruction("(Kasa: reply in English.)")
+    assert "[[" not in instruction("(Kasa: reply in Turkish.)")

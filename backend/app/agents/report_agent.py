@@ -6,7 +6,7 @@ from google.adk.agents import Agent
 from google.adk.agents.readonly_context import ReadonlyContext
 
 from app.agents.checker_agent import dates_line, month_facts
-from app.agents.common import GUARDRAILS, chat_model
+from app.agents.common import GUARDRAILS, chat_model, fill_refusal
 from app.agents.tools.report_tools import MAX_CHECKER_REVISIONS, run_report
 from app.services.reports import relations_doc
 
@@ -39,8 +39,7 @@ How to work:
 - You only see the current user's data. For another person's personal spending, do not
   substitute the current user's data. Reply directly as your final answer, without calling ANY tool.
   Do not call `run_report` or `transfer_to_agent`. Do not transfer to yourself or to another agent.
-  Politely reply: "I can't answer that. I can only see your own expenses and the shared expenses of houses you belong to, not other people's personal expenses."
-  Translate this refusal into the user's language. Never reply only "no comment".
+  Politely reply: "[[privacy_refusal]]" Never reply only "no comment".
   The current user's own spending and shared expenses of houses they belong to are fine.
 
 Totals: when you mention an overall total ("toplam", "in total"), quote `column_totals` from
@@ -63,7 +62,7 @@ that is not in the result.
 
 
 def build_report_agent(sql_dialect: str) -> Agent:
-    def instruction(_ctx: ReadonlyContext) -> str:
+    def instruction(ctx: ReadonlyContext) -> str:
         facts = month_facts()
         text = INSTRUCTION.format(
             dialect="SQL Server" if sql_dialect == "tsql" else "SQLite",
@@ -71,7 +70,7 @@ def build_report_agent(sql_dialect: str) -> Agent:
             retries=MAX_CHECKER_REVISIONS,
             guardrails=GUARDRAILS,
         )
-        return f"{text}\n\n{dates_line(facts)}"
+        return f"{fill_refusal(text, ctx)}\n\n{dates_line(facts)}"
 
     return Agent(
         name="report_agent",

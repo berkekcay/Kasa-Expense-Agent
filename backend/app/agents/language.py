@@ -15,7 +15,8 @@ _TURKISH_LETTERS = set("çğıöşüÇĞİÖŞÜ")
 _TURKISH_WORD_LIST = (
     "bu ne ve mi mu kadar bana ben beni benim icin ile ay ayki hafta yil toplam harcadim "
     "harcama harcamalar odedi odedim kaydet kac nedir nasil neden var yok goster grafik "
-    "butce ev kira fatura market borclu kim kime lira tl"
+    "butce ev kira fatura market borclu kim kime lira tl neler hangi gelen kutumda kutum "
+    "ekle sil onayla reddet listele abonelik aboneliklerim bugun evde merhaba selam"
 )
 _TURKISH_WORDS = frozenset(_TURKISH_WORD_LIST.split())
 _WORD = re.compile(r"[a-zA-ZçğıöşüÇĞİÖŞÜ]+")
