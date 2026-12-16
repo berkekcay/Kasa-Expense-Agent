@@ -59,7 +59,7 @@ const CONTENT: Record<Locale, Content> = {
     ],
     status: {
       title: "Kasa is a student project",
-      text: "It runs as a demo today. Google sign-in, the Gmail connection with real Google accounts and the production database are still being set up.",
+      text: "It runs as a demo today, on SQL Server on our own machine. Google sign-in, the Gmail connection through Google and the cloud deployment are still being set up.",
     },
     featuresTitle: "What you can do",
     features: [
@@ -111,9 +111,9 @@ const CONTENT: Record<Locale, Content> = {
       { label: "Web app", value: "Next.js, React, Tailwind CSS, ECharts" },
       { label: "Backend", value: "Python, FastAPI, SQLAlchemy, Alembic" },
       { label: "Agents", value: "Google Agent Development Kit (ADK)" },
-      { label: "AI models", value: "Google Gemini; Ollama during development" },
-      { label: "Database", value: "SQLite today; Azure SQL Database planned" },
-      { label: "Sign in and hosting", value: "Firebase Authentication, Google Cloud Run (planned)" },
+      { label: "AI models", value: "Google Gemini, or an open-weight model on an Ollama-compatible server" },
+      { label: "Database", value: "SQL Server with row-level security; Azure SQL Database planned" },
+      { label: "Sign in and hosting", value: "Kasa accounts with a Google Authenticator code; Google Cloud Run (planned)" },
     ],
     codeTitle: "Source code",
     codeText: "Kasa is developed in the open. You can read the code, the architecture notes and the user stories on GitHub.",
@@ -132,7 +132,7 @@ const CONTENT: Record<Locale, Content> = {
     ],
     status: {
       title: "Kasa bir öğrenci projesi",
-      text: "Bugün demo olarak çalışıyor. Google ile giriş, gerçek Google hesaplarıyla Gmail bağlantısı ve production veritabanı hâlâ kuruluyor.",
+      text: "Bugün demo olarak, kendi bilgisayarımızdaki SQL Server üzerinde çalışıyor. Google ile giriş, Google üzerinden Gmail bağlantısı ve buluta kurulum hâlâ hazırlanıyor.",
     },
     featuresTitle: "Neler yapabilirsin",
     features: [
@@ -183,9 +183,9 @@ const CONTENT: Record<Locale, Content> = {
       { label: "Web uygulaması", value: "Next.js, React, Tailwind CSS, ECharts" },
       { label: "Backend", value: "Python, FastAPI, SQLAlchemy, Alembic" },
       { label: "Ajanlar", value: "Google Agent Development Kit (ADK)" },
-      { label: "Yapay zeka modelleri", value: "Google Gemini, geliştirme sırasında Ollama" },
-      { label: "Veritabanı", value: "Bugün SQLite, planlanan Azure SQL Database" },
-      { label: "Giriş ve barındırma", value: "Firebase Authentication, Google Cloud Run (planlı)" },
+      { label: "Yapay zeka modelleri", value: "Google Gemini ya da Ollama uyumlu bir sunucuda açık bir model" },
+      { label: "Veritabanı", value: "Row-level security ile SQL Server, planlanan Azure SQL Database" },
+      { label: "Giriş ve barındırma", value: "Google Authenticator kodlu Kasa hesapları, Google Cloud Run (planlı)" },
     ],
     codeTitle: "Kaynak kodu",
     codeText: "Kasa açık olarak geliştiriliyor. Kodu, mimari notlarını ve kullanıcı hikayelerini GitHub'da okuyabilirsin.",
