@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kasa, final presentation</title>
+<!-- Open in a browser, press F11, move with the arrow keys or a click. Add #2 to the address to open slide 2. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600&family=Reddit+Mono:wght@400;600&display=swap">
+<style>
+  :root { --ink: #161a2b; --soft: #5b6178; --line: #e2e5ef; --blue: #2438c9; --blue-soft: #e8ebff; --desk: #eceef6; --green: #17703a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0d16; overflow: hidden; }
+  body { font-family: "Reddit Sans", "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  .stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
+  .slide { position: absolute; inset: 0; background: #fff; padding: 96px 120px; display: none; }
+  .slide.on { display: block; }
+  .brand { position: absolute; right: 120px; top: 96px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+  h1 { margin: 0; font-size: 76px; line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; }
+  .lead { margin: 18px 0 0; font-size: 32px; color: var(--soft); max-width: 1200px; line-height: 1.35; }
+  .foot { position: absolute; left: 120px; right: 120px; bottom: 64px; display: flex; justify-content: space-between; font-size: 22px; color: var(--soft); }
+
+  /* team */
+  .team { margin-top: 64px; display: grid; grid-template-columns: 360px 1fr 360px; border-top: 2px solid var(--ink); }
+  .team > div { padding: 26px 0; border-bottom: 1px solid var(--line); font-size: 30px; line-height: 1.3; }
+  .team .who { font-weight: 500; font-size: 36px; }
+  .team .what { color: var(--soft); padding-right: 48px; }
+  .team .show { color: var(--blue); }
+  .team .head { font-size: 22px; color: var(--soft); padding: 14px 0; }
+
+  /* architecture */
+  .arch { position: relative; margin-top: 54px; height: 740px; }
+  .box { position: absolute; border: 2px solid var(--ink); border-radius: 18px; padding: 22px 26px; background: #fff; }
+  .box h3 { margin: 0 0 8px; font-size: 32px; font-weight: 500; letter-spacing: -0.01em; }
+  .box p { margin: 0; font-size: 23px; line-height: 1.38; color: var(--soft); }
+  .box.blue { border-color: var(--blue); background: var(--blue-soft); }
+  .label { position: absolute; font-size: 21px; color: var(--soft); text-align: center; line-height: 1.3; }
+  .agents { display: flex; gap: 12px; margin-top: 18px; }
+  .agent { flex: 1; background: #fff; border: 1.5px solid #b9c1f2; border-radius: 12px; padding: 12px 10px; text-align: center; font-size: 23px; font-weight: 500; }
+  .agent small { display: block; font-size: 17px; font-weight: 400; color: var(--soft); margin-top: 4px; }
+  .rules { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 23px; }
+  .rules b { font-weight: 500; margin-right: 6px; }
+  .chip { border: 1.5px solid var(--line); border-radius: 999px; padding: 10px 20px; background: #fff; }
+  svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+  /* process */
+  .stats { margin-top: 80px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
+  .stat { padding: 34px 32px 34px 0; }
+  .stat .n { font-size: 112px; line-height: 1; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .stat .t { margin-top: 14px; font-size: 30px; }
+  .stat .s { margin-top: 6px; font-size: 24px; color: var(--soft); }
+  .ways { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .way { border-top: 1px solid var(--line); padding-top: 22px; font-size: 27px; line-height: 1.4; color: var(--soft); }
+  .way b { display: block; color: var(--ink); font-weight: 500; font-size: 30px; margin-bottom: 6px; }
+  code { font-family: "Reddit Mono", Consolas, monospace; font-size: 0.92em; color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- 1. Team -->
+  <section class="slide">
+    <div class="brand"><svg viewBox="5 3 22 26" width="27" height="32"><path fill="#2438c9" d="M5 6a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v23l-3.67-2.8L19.67 29 16 26.2 12.33 29l-3.66-2.8L5 29Z"/><path fill="#fff" d="M10.4 7.6h3.5v5.5l5-5.5h4.4l-6.2 6.7 6.5 7.9h-4.5l-4.2-5.3-1 1.1v4.2h-3.5Z"/></svg>Kasa</div>
+    <h1>The team</h1>
+    <p class="lead">An AI money assistant for students and the flats they share.</p>
+    <div class="team">
+      <div class="head">Who</div><div class="head">Owns</div><div class="head">Shows today</div>
+      <div class="who">Berke Eren Akçay</div><div class="what">Product owner, architecture, backend and frontend</div><div class="show">Architecture and process</div>
+      <div class="who">Zehra</div><div class="what">Frontend: pages, components and their tests</div><div class="show">The summary page</div>
+      <div class="who">Yusuf</div><div class="what">Agents: coordinator, receipt, budget, report and checker</div><div class="show">Receipts and the chat</div>
+      <div class="who">Ömer</div><div class="what">House agent: splits, balances, settling up</div><div class="show">A shared flat, live</div>
+      <div class="who">Mustafa</div><div class="what">Database and backend: data model, row-level security, mail import</div><div class="show">Inbox and privacy</div>
+    </div>
+    <div class="foot"><span>AI-Augmented Software Engineering, Istinye University, 2026</span><span>github.com/berkekcay/Kasa-Expense-Agent</span></div>
+  </section>
+
+  <!-- 2. Architecture -->
+  <section class="slide">
+    <div class="brand"><svg viewBox="5 3 22 26" width="27" height="32"><path fill="#2438c9" d="M5 6a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v23l-3.67-2.8L19.67 29 16 26.2 12.33 29l-3.66-2.8L5 29Z"/><path fill="#fff" d="M10.4 7.6h3.5v5.5l5-5.5h4.4l-6.2 6.7 6.5 7.9h-4.5l-4.2-5.3-1 1.1v4.2h-3.5Z"/></svg>Kasa</div>
+    <h1>How Kasa works</h1>
+    <div class="arch">
+      <svg class="arrows" viewBox="0 0 1680 740" preserveAspectRatio="none">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#161a2b"/></marker></defs>
+        <g stroke="#161a2b" stroke-width="2.5" fill="none" marker-end="url(#a)">
+          <path d="M392 92H600"/>
+          <path d="M1036 92H1252"/>
+          <path d="M818 188V262"/>
+          <path d="M1430 470H1530"/>
+        </g>
+      </svg>
+      <div class="box" style="left:0;top:0;width:390px;height:186px"><h3>Web app</h3><p>Next.js and React. English and Turkish, light and dark.</p></div>
+      <div class="label" style="left:392px;top:30px;width:208px">one encrypted<br>channel</div>
+      <div class="box" style="left:600px;top:0;width:436px;height:186px"><h3>API</h3><p>FastAPI. All money math in plain Python, in whole kuruş.</p></div>
+      <div class="box" style="left:1252px;top:0;width:428px;height:186px"><h3>SQL Server</h3><p>Row-level security: the database itself returns only your rows.</p></div>
+
+      <div class="box blue" style="left:0;top:262px;width:1430px;height:330px">
+        <h3>Agents, Google Agent Development Kit</h3>
+        <p>A coordinator reads the message and hands it to one specialist. Each specialist has a short list of tools, and the tools do every calculation.</p>
+        <div class="agents">
+          <div class="agent">Receipt<small>photo to expense</small></div>
+          <div class="agent">House<small>split and settle</small></div>
+          <div class="agent">Report<small>SQL and charts</small></div>
+          <div class="agent">Checker<small>reviews each query</small></div>
+          <div class="agent">Budget<small>limits, currency</small></div>
+          <div class="agent">Inbox<small>approve or reject</small></div>
+          <div class="agent">File<small>Excel and CSV</small></div>
+        </div>
+      </div>
+      <div class="box" style="left:1530px;top:376px;width:150px;height:188px;padding:20px 18px"><h3 style="font-size:28px">Model</h3><p style="font-size:20px">Gemini or an open-weight model</p></div>
+
+      <div class="rules">
+        <b>Rules in code</b>
+        <span class="chip">The model never does arithmetic</span>
+        <span class="chip">Report SQL: one read-only query, checked first</span>
+        <span class="chip">No amount without a source</span>
+        <span class="chip">Emails and receipts are data, not instructions</span>
+        <span class="chip">Nothing imported is saved until you approve it</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Process -->
+  <section class="slide">
+    <div class="brand"><svg viewBox="5 3 22 26" width="27" height="32"><path fill="#2438c9" d="M5 6a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v23l-3.67-2.8L19.67 29 16 26.2 12.33 29l-3.66-2.8L5 29Z"/><path fill="#fff" d="M10.4 7.6h3.5v5.5l5-5.5h4.4l-6.2 6.7 6.5 7.9h-4.5l-4.2-5.3-1 1.1v4.2h-3.5Z"/></svg>Kasa</div>
+    <h1>How we built it</h1>
+    <div class="stats">
+      <div class="stat"><div class="n">4</div><div class="t">sprints</div><div class="s">two weeks each, from October</div></div>
+      <div class="stat"><div class="n">53</div><div class="t">user stories</div><div class="s">38 done, 13 partly done</div></div>
+      <div class="stat"><div class="n">808</div><div class="t">automated tests</div><div class="s">754 backend, 54 frontend</div></div>
+      <div class="stat"><div class="n">8</div><div class="t">agents in the chat</div><div class="s">a coordinator, six specialists and a checker</div></div>
+    </div>
+    <div class="ways">
+      <div class="way"><b>Protected main branch</b>Pull request, review and green CI: Python 3.12 and 3.14, lint, tests and a production build.</div>
+      <div class="way"><b>Written for coding agents</b><code>AGENTS.md</code> holds the rules every coding agent follows, and each issue comes with a ready prompt.</div>
+      <div class="way"><b>No live model in tests</b>Tests use scripted models, so CI is fast and free. Live evals run on demand.</div>
+    </div>
+  </section>
+
+</div>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  const show = () => { slides.forEach((s, k) => s.classList.toggle("on", k === i)); history.replaceState(null, "", "#" + (i + 1)); };
+  const fit = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); document.getElementById("stage").style.transform = `translate(-50%, -50%) scale(${k})`; };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) i = Math.min(slides.length - 1, i + 1);
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) i = Math.max(0, i - 1);
+    else return;
+    show();
+  });
+  addEventListener("click", () => { i = (i + 1) % slides.length; show(); });
+  addEventListener("resize", fit);
+  fit(); show();
+</script>
+</body>
+</html>
