@@ -1,215 +1,116 @@
-# Final sunumu: Cuma 18 Aralık, online, en fazla 8 dakika
+# Final presentation script
 
-Herkes kendi kısmını konuşuyor, uygulama Berke'nin laptopunda çalışıyor ve ekranı Berke paylaşıyor.
-Konuşan kişi anlatırken Berke tıklıyor. Aşağıda her bölüm için ekran, Berke'nin yapacakları ve
-söylenecek İngilizce metin var. Metinler sakin bir okumayla 7 dakika 40 saniye tutuyor, 20 saniye pay kalıyor.
+Friday 18 December, online, 8 minutes at most. Berke shares the screen and clicks, everyone reads their own part. The deck is *Kasa Final Presentation.pptx* (slides, the film and these lines in the speaker notes); Berke has it.
 
-Slaytlar: [presentation/slides.html](presentation/slides.html) (tarayıcıda aç, F11, ok tuşları).
-Aynı slaytların PNG'leri de aynı klasörde. Tanıtım filmi Berke'nin laptopunda.
+## Run sheet
 
-## Akış
+| Time | Who | Screen | What happens | Berke clicks |
+| --- | --- | --- | --- | --- |
+| 0:00 | Berke | Slide 1 | Hello | Right arrow |
+| 0:10 | Film | Slide 2 | 61 second film, with sound | Right arrow when it ends |
+| 1:15 | Berke | Slide 3 | What Kasa does | Right arrow |
+| 1:45 | Berke | Slide 4 | The team | Right arrow, then Alt+Tab to the browser |
+| 2:05 | Zehra | Summary | Receipt of the month, language and theme | Click Groceries, dark and back |
+| 2:50 | Yusuf | Scan receipt, Ask Kasa | Live receipt, a question with a chart | Upload receipt_market.png, send the question |
+| 3:45 | Ömer | House, two windows | Pizza night on Deniz, appears on Ali | Add expense, Pizza night, 450 |
+| 4:40 | Mustafa | Inbox, Ask Kasa | Approve, privacy refusal | Approve, then send the Ali question |
+| 5:25 | Berke | Slide 10 | How Kasa works | Alt+Tab to PowerPoint, right arrow |
+| 6:05 | Berke | Slide 11 | How we built it | Right arrow |
+| 6:30 | Berke | Slide 12 | Thank you, questions | Stay |
 
-| Zaman | Kim | Ekranda | Ne oluyor |
-| --- | --- | --- | --- |
-| 0:00 | Berke | Filmin ilk karesi | Kısa selam |
-| 0:10 | (film) | Tanıtım filmi | 61 saniye, sesli |
-| 1:15 | Berke | Slayt 1, ekip | Problem, ekip, roller |
-| 1:55 | Zehra | Summary | Ayın fişi, karşılaştırma, bütçeler, dil ve tema |
-| 2:50 | Yusuf | Scan receipt, sonra Ask Kasa | Canlı fiş okuma, grafikli soru |
-| 3:50 | Ömer | House, iki pencere yan yana | Deniz fatura ekliyor, Ali'nin ekranında beliriyor |
-| 4:50 | Mustafa | Inbox, sonra Ask Kasa | Onay, gizlilik reddi, row-level security |
-| 5:40 | Berke | Slayt 2, mimari | Parçalar ve koddaki kurallar |
-| 6:45 | Berke | Slayt 3, süreç | Sprintler, testler, coding agent'lar |
-| 7:25 | Berke | Slayt 3 | Kapanış, sorulara geçiş |
+## Script
 
-## Sunumdan önce (ekran paylaşımı kapalıyken)
+### 0:00 Berke, Slide 1
 
-1. **Uygulamayı aç:** `kasa-baslat.ps1`. Üç pencere küçültülmüş açılır, en sonda "Hazir" yazar.
-2. **Veriyi kur:** `backend` klasöründe
-   `python -m scripts.seed_demo --user demo --reset --lang en`. Üç giriş basar: Deniz (`demo`),
-   Ali ve Ayşe. Deniz için QR'ı Google Authenticator ile okut. Ali için uygulamada "+",
-   "Enter a setup key" deyip Ali'nin satırındaki 2FA anahtarını yaz. Çıktıyı kimseye gösterme.
-3. **Pencere A (Edge):** Deniz olarak giriş yap. Sol alttaki isme tıkla, **EN** ve açık tema seç.
-   Sekmeler bu sırayla: slaytlar, Summary, Scan receipt, Ask Kasa, House, Inbox.
-4. **Pencere B (Chrome ya da Edge InPrivate):** Ali olarak giriş yap, **EN** seç, House sayfasını
-   aç ve Settle up ile Shared expenses başlığı birlikte görünecek kadar aşağı kaydır.
-5. **Isıt:** Ask Kasa'da `Hello` yazıp gönder, cevabı bekle (açılıştan sonraki ilk soru 20 saniye
-   kadar sürebiliyor, sonrakiler birkaç saniye). Sonra **New conversation** ile temizle.
-6. **Film:** `kasa-tanitim\out\kasa-tanitim.mp4` dosyasını aç, ilk karede durdur.
-7. **Toplantı:** tüm ekranı paylaş ve **bilgisayar sesini paylaş** seçeneğini aç, yoksa filmin
-   sesi gitmez. Bildirimleri kapat (Windows: Odak modu).
-8. **Yedek:** filmi ekipten birine de gönderin. Berke'nin bağlantısı koparsa o paylaşır.
+> Hi everyone, we are team Kasa. Let us start with a one minute film.
 
-Bir prova yapın ve süre tutun. 8 dakikayı geçen kısım varsa önce Berke'nin metninden kısaltın.
+**Berke does:** Press the right arrow. The film starts by itself.
 
-## Senaryo
+### 0:10 Film, Slide 2, film
 
-### 0:00 Berke, açılış
+It starts by itself, with sound. Share your whole screen WITH computer sound, or nobody hears the film. If it does not start, click on it.
 
-**Ekran:** filmin ilk karesi.
+**Berke does:** When it ends, press the right arrow.
 
-> Hi everyone, we are team Kasa. Kasa is an AI money assistant for students and the flats they
-> share. Let us start with a one minute film.
+### 1:15 Berke, Slide 3
 
-**Berke yapar:** filmi tam ekran oynatır. Film bitince slaytlar sekmesine geçer (slayt 1).
+> Students pay for things in many small pieces, and in a shared flat nobody remembers who owes whom. Kasa brings it into one place. You capture spending from receipts, statements and emails. You ask about it in plain English or Turkish. You split bills with your flatmates. And you plan with budgets.
 
-### 1:15 Berke, problem ve ekip
+**Berke does:** Press the right arrow.
 
-**Ekran:** slayt 1, ekip.
+### 1:45 Berke, Slide 4
 
-> Students pay for things in many small pieces: receipts, card statements, delivery emails, and
-> a group chat where flatmates try to work out who owes whom. Kasa puts all of that in one place,
-> and you can ask about it in plain English or Turkish.
->
-> Five of us built it. I'm Berke, the product owner. I worked on the architecture, the backend and
-> the frontend. Now each of my teammates will show the part they own, live, on the real app.
+> We are five. I'm Berke, the product owner. Zehra built the frontend, Yusuf the AI agents, Ömer the shared house, and Mustafa the database and the backend. Now each of them will show their part on the live app.
 
-**Berke yapar:** son cümlede Summary sekmesine geçer.
+**Berke does:** Press the right arrow (live demo slide), then Alt+Tab to the browser, Summary tab.
 
-### 1:55 Zehra, özet sayfası
+### 2:05 Zehra, Browser: Summary (The summary page)
 
-**Ekran:** Summary.
+> I'm Zehra, and I built the frontend. This is the summary page. It shows what Deniz spent this month, compared with the same days of last month. Kasa means "till" in Turkish, so every month is printed as a till receipt: one line per category, and each bar of the barcode is a day. Click a line, and you see those expenses. And it works in English and Turkish, in light and dark mode.
 
-> I'm Zehra, and I worked on the frontend. This is the summary page of Deniz, our demo student.
-> At the top is what Deniz spent this month, compared with the same days of last month, so the
-> comparison is fair.
->
-> Kasa means "till" in Turkish, so every month is printed as a till receipt. Each line is a
-> category, and each bar of the barcode is one day. A thick bar is an expensive day.
->
-> Below are the budgets. Entertainment is already at 84 percent, so it is marked as close to the
-> limit. Click Groceries on the receipt, and the expense list opens with that filter set.
->
-> It all works in English and Turkish, in light and dark mode.
+**Berke does:** "Click a line": click Groceries on the receipt. "light and dark mode": click your name at the bottom left, the moon, then the sun. Then open the Scan receipt tab.
 
-**Berke yapar:** "Below are the budgets" denince aşağı kaydırır. "Click Groceries" denince
-fişteki Groceries satırına tıklar. Son cümlede sol alttaki isme tıklar, ay simgesiyle koyu temaya
-geçer, iki saniye sonra güneşle geri döner. Sonra Scan receipt sekmesine geçer.
+### 2:50 Yusuf, Browser: Scan receipt, Ask Kasa (A receipt and the chat)
 
-### 2:50 Yusuf, fiş ve sohbet
+> I'm Yusuf, and I built the AI agents. We upload a photo of a Turkish receipt, and the receipt agent turns it into an expense in a few seconds.  Now the chat. We ask how much Deniz spent by category. You can watch every step: a coordinator passes the question to the report agent, which writes one read-only query, and a second agent checks it before it runs. The model never does the math. The numbers come from the database.
 
-**Ekran:** Scan receipt.
+**Berke does:** Choose kasa\backend\tests\fixtures\receipt_market.png and press Read and save. Then open Ask Kasa and send: How much did I spend by category this month? Draw a chart. When the answer is in, open the House tab and put the two windows side by side: Deniz left (Windows + Left), Ali right (Windows + Right).
 
-> I'm Yusuf. I built the receipt, budget and report agents. Here we upload a photo of a Turkish
-> till receipt. The receipt agent reads the store, the date, every line and the total, and saves
-> it as an expense, printed as a receipt so you can check it at a glance.
+### 3:45 Ömer, Browser: House, two windows (A shared flat, live)
 
-**Berke yapar:** dosya seçicide `kasa\backend\tests\fixtures\receipt_market.png` dosyasını seçer
-ve **Read and save**'e basar. Sonuç 5 ila 10 saniyede gelir. Sonra Ask Kasa sekmesine geçer ve
-şunu yazıp gönderir: `How much did I spend by category this month? Draw a chart.`
+> I'm Ömer, and I built the shared house part. On the left is Deniz, on the right is Ali, who shares the flat with Deniz, on another browser.  Deniz adds a pizza night, 450 lira, split three ways. Watch Ali's screen: it shows up by itself in a few seconds, and the balances update. The shares always add up to the total, down to the last kuruş, and Kasa works out the fewest payments that settle everyone up.
 
-> Now the chat. You can see every step while Kasa works on the answer. A coordinator agent reads
-> the question and hands it to the report agent. The report agent writes one read-only SQL query
-> over Deniz's own data, and a second agent, the checker, reviews that query before it runs. The
-> model never adds up numbers itself. Every amount in this answer comes from the database.
+**Berke does:** "Deniz adds a pizza night": in the left window press Add expense, type Pizza night under What and 450 under Total, press Add shared expense. If it is not on the right within 10 seconds, press F5 there. When Ömer is done, maximise the left window and open the Inbox tab.
 
-**Berke yapar:** cevap gelince Yusuf durur. Berke House sekmesine geçer, pencere A'yı ekranın
-soluna (Windows + Sol ok), pencere B'yi sağına (Windows + Sağ ok) yerleştirir.
+### 4:40 Mustafa, Browser: Inbox, Ask Kasa (The inbox and privacy)
 
-### 3:50 Ömer, ortak ev, canlı
+> I'm Mustafa, and I worked on the database and the backend. Purchases found in a bank statement or an email wait here, in the inbox, and nothing is saved until Deniz approves it.  Privacy is built in. If we ask the chat for Ali's personal expenses, Kasa refuses. And it is not only the AI saying no: the database itself only returns the signed-in user's rows.
 
-**Ekran:** solda Deniz, sağda Ali, ikisi de House sayfasında.
+**Berke does:** "until Deniz approves it": press Approve on the first row. "If we ask the chat": in Ask Kasa press New conversation and send: Show me Ali's personal expenses. When Mustafa is done, Alt+Tab to PowerPoint and press the right arrow (How Kasa works).
 
-> I'm Ömer, and I built the house agent: splitting bills, balances and settling up. On the left
-> is Deniz. On the right is Ali, who shares the flat with Deniz, signed in on another browser.
->
-> A bill can be split equally, by percent, by exact amounts or item by item, and the shares
-> always add up to the total, down to the last kuruş.
->
-> Now Deniz adds a pizza night, 450 lira, split equally between the three flatmates. Watch Ali's
-> screen. Without a refresh, the bill shows up within a few seconds, and Ali now owes Deniz 150
-> lira more.
->
-> Under Settle up, Kasa finds the fewest transfers that clear every debt. Here that is two
-> payments, instead of everyone paying everyone.
+### 5:25 Berke, Slide 10
 
-**Berke yapar:** "Now Deniz adds" denince soldaki pencerede **Add expense**'e basar, What alanına
-`Pizza night`, Total alanına `450` yazar, **Add shared expense**'e basar. Fatura sağda birkaç
-saniyede belirir, 10 saniyede gelmezse sağ pencerede F5'e basar. Ömer bitirince pencere A'yı
-büyütür ve Inbox sekmesine geçer.
+> Under the hood it is simple. A Next.js web app talks to a FastAPI backend. Behind it are AI agents built with Google's Agent Development Kit: one coordinator and six specialists. Everything is stored in SQL Server.  Our main rule: the AI decides what to do, but plain code does every calculation, and nothing imported is saved without your approval.
 
-### 4:50 Mustafa, gelen kutusu ve gizlilik
+**Berke does:** Press the right arrow.
 
-**Ekran:** Inbox.
+### 6:05 Berke, Slide 11
 
-> I'm Mustafa. I worked on the database and the backend. When Deniz uploads a bank statement or
-> a shopping email, the purchases do not go straight into the books. They wait here, in the
-> inbox, and nothing is saved until Deniz approves it.
->
-> Privacy matters too. Let's ask the chat for Ali's personal expenses.
->
-> Kasa refuses, because it can only see Deniz's own data and the shared bills of Deniz's flat.
-> And this is not only a rule in a prompt. The data lives in SQL Server with row-level security,
-> so the database itself returns only the signed-in user's rows.
+> We worked in four sprints from user stories. Every change went through a pull request, checked by about eight hundred automated tests. And since this is an AI course: coding agents helped us write Kasa, following the rules in our AGENTS.md file.
 
-**Berke yapar:** "nothing is saved until Deniz approves it" denince ilk satırda **Approve**'a
-basar. "Let's ask the chat" denince Ask Kasa'da **New conversation**'a basar ve şunu gönderir:
-`Show me Ali's personal expenses.` Cevap birkaç saniyede gelir. Mustafa bitirince slaytlar
-sekmesine geçip slayt 2'yi açar.
+**Berke does:** Press the right arrow.
 
-### 5:40 Berke, mimari
+### 6:30 Berke, Slide 12
 
-**Ekran:** slayt 2, How Kasa works.
+> That is Kasa. Thank you, we are happy to take your questions.
 
-> Here is how it fits together. The Next.js web app talks to a FastAPI backend through one
-> encrypted channel. The backend does all money math in plain Python, in whole kuruş, and stores
-> everything in SQL Server.
->
-> The AI part uses Google's Agent Development Kit: one coordinator and six specialist agents, each
-> with a short list of tools. The model picks the tool, and the code does the math.
->
-> The important rules are checked in code, not only written in prompts. For example, no answer
-> may name an amount that did not come from a tool. We added that guard after we caught a model
-> inventing ten expenses in a test.
->
-> In this demo the agents run on an open-weight model on a server we can reach, and the same code
-> runs on Google Gemini.
+**Berke does:** Stay on this slide for the questions. Who answers what is on the hidden slide 15.
 
-**Berke yapar:** son cümlede slayt 3'e geçer.
+## Before we go live (screen sharing off)
 
-### 6:45 Berke, nasıl çalıştık
+1. Run kasa-baslat.ps1. Wait for "Hazir".
+2. In backend: python -m scripts.seed_demo --user demo --reset --lang en. Scan Deniz's QR in Google Authenticator. For Ali: "+", Enter a setup key, Ali's 2FA key. Show the output to nobody.
+3. Window A (Edge): sign in as Deniz, choose EN and the light theme. Tabs in order: Summary, Scan receipt, Ask Kasa, House, Inbox.
+4. Window B (Chrome or Edge InPrivate): sign in as Ali, EN, House page, scrolled so Settle up and Shared expenses show together.
+5. Warm up: in Ask Kasa send Hello and wait for the answer, then press New conversation.
+6. Open this deck, start the slide show on slide 1.
+7. In the meeting: share the whole screen, with computer sound on. Turn notifications off (Focus).
+8. Send the deck to one teammate. If Berke drops out, they share it.
 
-**Ekran:** slayt 3, How we built it.
+## If something breaks
 
-> We worked in four two-week sprints, from user stories. Today 38 of our 53 stories are done.
-> The main branch is protected, so every change needs a pull request and green CI, which runs
-> about 800 tests on every change. This course is about AI-augmented engineering, so we wrote an
-> AGENTS.md file with the rules every coding agent has to follow, and each issue comes with a
-> ready prompt for one. The tests catch the agents' mistakes before they reach main.
+- **Answer takes over 20 seconds** The speaker keeps going, Berke moves on and shows the answer at the end.
+- **The chat does not answer** Say: "The model server is not answering right now, the film showed the same flow." The rest works without AI.
+- **Bill does not appear for Ali** F5 in the right window.
+- **Asks to sign in** Stop sharing, sign in, share again.
+- **Live app breaks** In the slide show type 6, 7, 8 or 9 and Enter: backup slide with the same screen.
 
-### 7:25 Berke, kapanış
+## Likely questions, and who answers
 
-> Next, we want to move the database to Azure SQL and add a button to delete all your data.
-> That is Kasa. Thank you, and we are happy to take your questions.
-
-## Bir şey ters giderse
-
-- **Cevap 20 saniyeyi geçiyor:** konuşan kişi metnine devam eder, Berke beklemeden sonraki
-  bölüme geçer, cevap gelince sonda gösterilir.
-- **Sohbet hiç cevap vermiyor:** "The model server is not answering right now, the film showed
-  the same flow" deyin ve devam edin. Yapay zekasız kısımlar (özet, ev, gelen kutusu, slaytlar)
-  etkilenmez.
-- **Ali'nin ekranında fatura görünmüyor:** sağ pencerede F5.
-- **Giriş istiyor:** oturum düşmüş. Ekran paylaşımını durdurun, giriş yapın, devam edin.
-- **Berke'nin bağlantısı koptu:** filmi elinde olan kişi paylaşır, sırası gelen konuşmacı
-  kendi kısmını filmin ilgili sahnesi üzerinden anlatır.
-
-## Olası sorular ve kim cevaplar
-
-- **Why not let the model do the math? (Yusuf)** Models make small arithmetic mistakes. Our tools
-  compute every amount in whole kuruş, so the shares of a bill always add up to the total.
-- **How do you keep users' data apart? (Mustafa)** Every service filters by the signed-in user,
-  and SQL Server's row-level security filters again inside the database. The chat can only run
-  one read-only query over views of the user's own data.
-- **What if the model makes up a number? (Berke)** If an answer names an amount that no tool
-  returned, it is thrown away before it is stored, and the model has to use a tool.
-- **How does the live update work? (Ömer)** While the house page is on screen, it asks for the
-  balances every four seconds and reloads when they change. WebSockets would be faster, but on
-  Cloud Run they need a shared channel between servers, which is too much for a flat of four.
-- **How did you use AI to build it? (Berke)** Coding agents wrote much of the code from issues
-  with ready prompts and the rules in AGENTS.md. We reviewed every pull request, and CI ran the
-  tests before anything was merged.
-- **Is it deployed? (Mustafa)** Today it runs on SQL Server on our laptop. The deploy scripts for
-  Cloud Run are ready, and moving the database to Azure SQL is our next issue.
-- **Is it accessible? (Zehra)** Every button and link has a visible keyboard focus, text contrast
-  is at least 4.5 to 1, and every chart in the chat can also be shown as a table.
+- **Why not let the model do the math? (Yusuf)** Models make small arithmetic mistakes. Our tools compute every amount in whole kuruş, so shares always add up to the total.
+- **How do you keep users' data apart? (Mustafa)** Every service filters by the signed-in user, and SQL Server's row-level security filters again in the database.
+- **What if the model makes up a number? (Berke)** An answer that names an amount no tool returned is thrown away, and the model has to use a tool.
+- **How does the live update work? (Ömer)** The open house page asks for the balances every four seconds and reloads when they change.
+- **How did you use AI to build it? (Berke)** Coding agents worked from issues with ready prompts and the rules in AGENTS.md. We reviewed every PR, and CI ran the tests.
+- **Is it deployed? (Mustafa)** It runs on SQL Server on our laptop today. Cloud Run scripts are ready, Azure SQL is the next issue.
+- **Is it accessible? (Zehra)** Visible keyboard focus, text contrast of at least 4.5 to 1, and chat charts can be shown as a table.
