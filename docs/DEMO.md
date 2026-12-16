@@ -1,5 +1,7 @@
 # Demo rehberi: 6 Kasım 2026 Cuma
 
+> **18 Aralık online final sunumu için:** [PRESENTATION.md](PRESENTATION.md). Bu dosya 6 Kasım demosunun rehberi.
+
 Kasa demosu için gereken her şey bu dosyada. Demo **Berke'nin laptopunda** çalışıyor ve ekran
 paylaşımıyla gösteriliyor. Berke ürün sahibi (product owner) ve mimariyi o anlatıyor.
 
